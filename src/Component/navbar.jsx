@@ -27,7 +27,7 @@ const Navbar = () => {
   }, []);
 
   return (
-    <div className="navbar">
+    <div className="top-navbar">
       <div className="navbar-content">
         <div className="profile-menu" ref={dropdownRef}>
           {/* Profile Icon */}

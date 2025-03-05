@@ -5,6 +5,7 @@ import { IoIosCloseCircleOutline } from "react-icons/io";
 import { MdDriveFileRenameOutline, MdEmail } from "react-icons/md";
 import { TbFileDescription } from "react-icons/tb";
 import { Link, useParams } from "react-router-dom";
+import Sidebar from "../Component/sidebar";
 
 const CustomerView = () => {
   const { id } = useParams();
@@ -30,6 +31,8 @@ const CustomerView = () => {
   }, [id]);
 
   return (
+    <>
+    <Sidebar />
     <div className="View-container-create">
       <div className="View-cancle-btn ">
         <Link to="/customer" className="cancle-btn"><IoIosCloseCircleOutline /></Link>
@@ -70,6 +73,7 @@ const CustomerView = () => {
         </div>
       </form>
     </div>
+    </>
   );
 };
 

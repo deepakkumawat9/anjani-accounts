@@ -75,6 +75,11 @@ export const SidebarData = [
     link: "/journalEntry",
   },
   {
+    title: "HRM ",
+    icon: <MdPayment />,
+    link: "/payment",
+  },
+  {
     title: "Sales ",
     icon: <FcSalesPerformance />,
     link: "/sales",

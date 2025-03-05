@@ -59,6 +59,20 @@
   margin-top: -12%;
 }
 
+.Sidebar::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+.Sidebar {
+  scrollbar-width: none;
+}
+
+.Sidebar {
+  -ms-overflow-style: none;
+}
+
+
 /* Mobile responsive design */
 @media (max-width: 768px) {
   .Sidebar {
