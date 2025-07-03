@@ -10,12 +10,18 @@ import { IoCellularSharp } from "react-icons/io5";
 import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import CreateAccount from "./createAccount";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const AccountPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewAccount, setViewAccount] = useState(null);
+  const [editAccount, setEditAccount] = useState(null);
+  const [editFormData, setEditFormData] = useState({ name: "", type: "", balence: "" });
+  const [deleteAccount, setDeleteAccount] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -139,24 +145,23 @@ const AccountPage = () => {
                     <td>{value.createdAt}</td>
                     <td>{value.updatedAt}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/accountEdit/${value.id}`}
+                      <button
                         className="edit-icon"
+                        onClick={() => {
+                          setEditAccount(value);
+                          setEditFormData({ name: value.name, type: value.type, balence: value.balence });
+                        }}
                       >
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/accountView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+
+                      <button className="view-icon" onClick={() => setViewAccount(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/accountDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+
+                      <button className="delete-icon" onClick={() => setDeleteAccount(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -172,6 +177,93 @@ const AccountPage = () => {
                 )}
               </tbody>
             </table>
+            {/* View Modal */}
+            {viewAccount && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ maxWidth: "500px", background: "#fff", padding: "30px", borderRadius: "8px", position: "relative" }}>
+                  <button onClick={() => setViewAccount(null)} className="popup-close-create" style={{ position: "absolute", top: "10px", right: "10px", fontSize: "24px", background: "transparent", border: "none", color: "red" }}>✖</button>
+                  <h3 style={{ textAlign: "center" }}>Account Details</h3>
+                  <p><strong>Name:</strong> {viewAccount.name}</p>
+                  <p><strong>Type:</strong> {viewAccount.type}</p>
+                  <p><strong>Balance:</strong> {viewAccount.balence}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Edit Modal */}
+            {editAccount && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ maxWidth: "600px", background: "#fff", padding: "30px", borderRadius: "8px", position: "relative" }}>
+                  <button onClick={() => setEditAccount(null)} className="popup-close-create" style={{ position: "absolute", top: "10px", right: "10px", fontSize: "24px", background: "transparent", border: "none", color: "red" }}>✖</button>
+                  <h3 style={{ textAlign: "center", marginBottom: "20px" }}>Edit Account</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(`http://localhost:3008/account/API/V1/common?table=account&id=${editAccount.id}`, editFormData);
+                      setEditAccount(null);
+                      await getAlluser();
+                    } catch {
+                      alert("Update failed.");
+                    }
+                  }}>
+                    {["name", "type", "balence"].map((key) => (
+                      <div key={key} style={{ marginBottom: "15px" }}>
+                        <label>{key.toUpperCase()}</label>
+                        <input
+                          type="text"
+                          value={editFormData[key]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })}
+                          style={{ padding: "10px", width: "100%", borderRadius: "6px", border: "1px solid #ccc" }}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit" style={{ width: "100%", padding: "10px", backgroundColor: "#007bff", color: "#fff", border: "none", borderRadius: "6px" }}>Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Delete Modal */}
+            {deleteAccount && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ maxWidth: "500px", background: "#fff", padding: "30px", borderRadius: "8px", position: "relative" }}>
+                  <button onClick={() => setDeleteAccount(null)} className="popup-close-create" style={{ position: "absolute", top: "10px", right: "10px", fontSize: "24px", background: "transparent", border: "none", color: "red" }}>✖</button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete <strong>{deleteAccount.name}</strong>?</p>
+                  <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+                    <button onClick={() => setDeleteAccount(null)} style={{ padding: "8px 16px", backgroundColor: "#ccc", border: "none", borderRadius: "4px" }}>Cancel</button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await axios.delete(`http://localhost:3008/account/API/V1/common?table=account&id=${deleteAccount.id}`);
+                          setDeleteAccount(null);
+                          setShowDeletePopup(true);
+                          await getAlluser();
+                        } catch {
+                          alert("Delete failed.");
+                        }
+                      }}
+                      style={{ padding: "8px 16px", backgroundColor: "#dc3545", color: "#fff", border: "none", borderRadius: "4px" }}
+                    >
+                      Yes, Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Delete Success Toast */}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center", padding: "30px", background: "#fff", borderRadius: "8px", maxWidth: "400px" }}>
+                  <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Account has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)} style={{ marginTop: "15px", padding: "8px 16px", backgroundColor: "#007bff", color: "#fff", border: "none", borderRadius: "4px" }}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
               <div
                 className="popup-overlay-create"
@@ -180,22 +272,44 @@ const AccountPage = () => {
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
+                  style={{
+                    background: "#fff",
+                    padding: "30px",
+                    borderRadius: "10px",
+                    width: "600px",
+                    position: "relative",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                    margin: "auto",
+                    zIndex: 1000
+                  }}
                 >
                   <button
                     className="popup-close-create"
                     onClick={() => setShowPopup(false)}
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      fontSize: "24px",
+                      background: "transparent",
+                      border: "none",
+                      color: "red",
+                      cursor: "pointer"
+                    }}
                   >
                     <CiCircleRemove />
                   </button>
+
                   <CreateAccount
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // refresh list
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

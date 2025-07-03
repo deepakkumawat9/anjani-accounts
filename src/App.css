@@ -230,7 +230,8 @@
 /* Main container setup */
 .main-container {
   display: flex;
-  flex-wrap: wrap; /* Ensures responsiveness */
+  flex-wrap: wrap;
+  /* Ensures responsiveness */
 }
 
 /* Sidebar styles */
@@ -247,7 +248,8 @@
 
 /* Content area */
 .content {
-  margin-left: 250px; /* Same as sidebar width */
+  margin-left: 250px;
+  /* Same as sidebar width */
   padding: 20px;
   width: calc(100% - 250px);
   transition: margin-left 0.3s ease-in-out;
@@ -256,8 +258,10 @@
 /* Responsive Design */
 @media (max-width: 992px) {
   .sidebar {
-    width: 200px; /* Reduce sidebar width for tablets */
+    width: 200px;
+    /* Reduce sidebar width for tablets */
   }
+
   .content {
     margin-left: 200px;
     width: calc(100% - 200px);
@@ -266,12 +270,16 @@
 
 @media (max-width: 768px) {
   .sidebar {
-    transform: translateX(-100%); /* Hide sidebar by default */
+    transform: translateX(-100%);
+    /* Hide sidebar by default */
     position: absolute;
   }
+
   .sidebar.active {
-    transform: translateX(0); /* Show sidebar when active */
+    transform: translateX(0);
+    /* Show sidebar when active */
   }
+
   .content {
     margin-left: 0;
     width: 100%;
@@ -362,7 +370,8 @@
 /* Tablets & Small Screens */
 @media (max-width: 1024px) {
   .first-cont {
-    width: 100%; /* Make it full width */
+    width: 100%;
+    /* Make it full width */
     padding-bottom: 10%;
   }
 
@@ -459,7 +468,8 @@
 @media (max-width: 1024px) {
   .Main-container-create {
     width: 70%;
-    margin: 5% auto; /* Center the form */
+    margin: 5% auto;
+    /* Center the form */
     padding: 25px;
   }
 
@@ -491,7 +501,8 @@
 
   .Main-title {
     font-size: 18px;
-    flex-direction: column; /* Stack text and icon */
+    flex-direction: column;
+    /* Stack text and icon */
   }
 }
 
@@ -611,6 +622,7 @@ input {
   width: 20%;
   margin-left: 2%;
 }
+
 .submit-btn-1 {
   background: #5cc310;
   color: white;
@@ -649,38 +661,47 @@ input {
 }
 
 /* Popup Content */
-.popup-content {
-  width: 400px;
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+.popup-overlay-create {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
 }
 
+.popup-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #444;
+  cursor: pointer;
+  z-index: 1000;
+}
+
+
 .popup-content-create {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
-  width: 60%;
-  height: auto;
-  max-height: 92%;
-  overflow-y: auto;
   position: relative;
+  background: white;
+  padding: 30px;
+  width: 400px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
 }
 
 /* Popup Close Button */
 .popup-close-create {
   position: absolute;
   top: 10px;
-  right: 15px;
+  right: 12px;
   background: none;
   border: none;
-  font-size: 22px;
+  font-size: 20px;
   cursor: pointer;
-  color: black;
 }
 
 .popup-close-create:hover {
@@ -1154,6 +1175,7 @@ input {
 
 /* Extra Small Screens */
 @media (max-width: 480px) {
+
   .dashboard-first-img,
   .dashboard-second-img {
     width: 100%;
@@ -1285,6 +1307,8 @@ input {
   color: #2c3e50;
   margin-right: 10px;
   font-size: 18px;
+  margin-left: 10px;
+  margin-top: 10px;
 }
 
 .input-icon-edit {

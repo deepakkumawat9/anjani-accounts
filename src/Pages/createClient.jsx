@@ -1,15 +1,22 @@
 import axios from "axios";
 import { NotebookTabs } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { FaAddressBook, FaRegCheckCircle, FaSortAmountDown, FaUser } from "react-icons/fa";
+import React, { useState } from "react";
+import {
+  FaAddressBook,
+  FaRegCheckCircle,
+  FaSortAmountDown,
+} from "react-icons/fa";
 import { FcCustomerSupport } from "react-icons/fc";
 import { GoNumber } from "react-icons/go";
 import { GrStatusCritical } from "react-icons/gr";
-
-import { MdDateRange, MdDescription, MdDriveFileRenameOutline, MdEmail } from "react-icons/md";
+import {
+  MdDateRange,
+  MdDriveFileRenameOutline,
+  MdEmail,
+} from "react-icons/md";
 
 const CreateClient = () => {
-  const InisitalState = {
+  const initialState = {
     name: "",
     email: "",
     phone: "",
@@ -19,149 +26,173 @@ const CreateClient = () => {
     last_payment_date: "",
     notes: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     try {
       const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=client ",
+        "http://localhost:3008/account/API/V1/common?table=client",
         data
       );
-      console.log(response, "response");
       if (response.status === 201) {
         setShowPopup(true);
+        setTimeout(() => {
+          setShowPopup(false);
+          setData(initialState);  // reset form
+          window.history.back(); // go back or close modal logic here
+        }, 2500);
       }
     } catch (error) {
       console.log(error.message);
     }
   };
 
+  const iconStyle = {
+    position: "absolute",
+    top: "50%",
+    left: "12px",
+    transform: "translateY(-50%)",
+    color: "#777",
+    fontSize: "18px",
+    pointerEvents: "none",
+  };
+
+
+  const inputStyle = {
+    padding: "14px 14px 14px 40px",
+    width: "100%",
+    borderRadius: "8px",
+    border: "1px solid #ccc",
+    fontSize: "15px",
+    minHeight: "50px",
+    boxSizing: "border-box",
+  };
+
+
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Client <FcCustomerSupport className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-        <label className="input-lable">Name</label>
-        <div className="input-groups">
-          <MdDriveFileRenameOutline className="input-icon" />
-          <input
-            type="text"
-            name="name"
-            value={data.name}
-            placeholder="Enter your name ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Email</label>
-        <div className="input-groups">
-          <MdEmail className="input-icon" />
-          <input
-            type="email"
-            name="email"
-            value={data.email}
-            placeholder="Enter your email ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Phone</label>
-        <div className="input-groups">
-        <GoNumber className="input-icon" />
-          <input
-            type="number"
-            name="phone"
-            value={data.phone}
-            placeholder="Enter your phone ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Address</label>
-        <div className="input-groups">
-        <FaAddressBook className="input-icon" />
-          <input
-            type="text"
-            name="address"
-            value={data.address}
-            placeholder="Enter your address ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Loan_Amount</label>
-        <div className="input-groups">
-        <FaSortAmountDown className="input-icon" />
-          <input
-            type="text"
-            name="loan_amount"
-            value={data.loan_amount}
-            placeholder="Enter your loan_amount ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Loan_Status</label>
-        <div className="input-groups">
-        <GrStatusCritical className="input-icon" />
-          <input
-            type="text"
-            name="loan_status"
-            value={data.loan_status}
-            placeholder="Enter your loan_status ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Last_Payment_Date</label>
-        <div className="input-groups">
-        <MdDateRange className="input-icon" />
-          <input
-            type="date"
-            name="last_payment_date"
-            value={data.last_payment_date}
-            placeholder="Enter your last_payment_date ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Notes</label>
-        <div className="input-groups">
-        <NotebookTabs className="input-icon" />
-          <input
-            type="text"
-            name="notes"
-            value={data.notes}
-            placeholder="Enter your notes ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <button className="create-submit-btn">Submit</button>
-      </form>
+    <div className="popup-overlay-create">
+      <div
+        className="popup-content-create"
+        style={{
+          width: "90vw",
+          maxWidth: "1000px",
+          background: "#fff",
+          padding: "30px",
+          borderRadius: "10px",
+          position: "relative",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+          overflowX: "auto",
+        }}
+      >
+        <button
+          onClick={() => window.history.back()} // Optional close logic
+          className="popup-close-create"
+          style={{
+            position: "absolute",
+            top: "10px",
+            right: "10px",
+            fontSize: "24px",
+            background: "transparent",
+            border: "none",
+            color: "red",
+          }}
+        >
+          ✖
+        </button>
+
+        <h3 style={{ textAlign: "center", marginBottom: "20px" }}>
+          Add New Client <FcCustomerSupport />
+        </h3>
+
+        <form onSubmit={handleSubmit}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(4, 1fr)",
+              gap: "20px",
+              marginBottom: "20px",
+            }}
+          >
+            {Object.entries(data).map(([key, value]) => (
+              <div key={key}>
+                <label>{key.replaceAll("_", " ").toUpperCase()}</label>
+                <input
+                  type={key === "last_payment_date" ? "date" : "text"}
+                  name={key}
+                  value={value}
+                  placeholder={`Enter ${key.replaceAll("_", " ")}`}
+                  onChange={handleChange}
+                  style={{
+                    padding: "10px",
+                    width: "100%",
+                    borderRadius: "6px",
+                    border: "1px solid #ccc",
+                    marginTop: "5px",
+                  }}
+                  required={key !== "notes"} // only notes optional
+                />
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="submit"
+            style={{
+              width: "100%",
+              padding: "10px",
+              backgroundColor: "#007bff",
+              color: "#fff",
+              border: "none",
+              borderRadius: "6px",
+            }}
+          >
+            Submit
+          </button>
+        </form>
+      </div>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon" />
+        <div className="popup-overlay-create">
+          <div
+            className="popup-content-create"
+            style={{
+              textAlign: "center",
+              padding: "30px",
+              background: "#fff",
+              borderRadius: "8px",
+              maxWidth: "400px",
+              margin: "auto",
+            }}
+          >
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
             <h3>Success</h3>
-            <p>Client Created is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+            <p>Client Created successfully.</p>
+            <button
+              onClick={() => setShowPopup(false)}
+              style={{
+                marginTop: "15px",
+                padding: "8px 16px",
+                backgroundColor: "#007bff",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
     </div>
+
   );
 };
 

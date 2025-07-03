@@ -11,6 +11,12 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import CreateAsset from "./createAsset";
 import CreateClient from "./createClient";
+// IMPORTS TO ADD AT THE TOP:
+import { FaUserEdit, FaStreetView } from "react-icons/fa";
+import { MdEmail, MdLocationOn, MdPhone, MdAutoDelete } from "react-icons/md";
+import { TbCurrencyDollar } from "react-icons/tb";
+import { FaRegCheckCircle } from "react-icons/fa";
+import { IoIosCloseCircleOutline } from "react-icons/io";
 
 const ClientPage = () => {
   const [alldata, setAlldata] = useState([]);
@@ -32,6 +38,20 @@ const ClientPage = () => {
       icon: <FaUserGroup className="text-success" size={30} />,
     },
   ];
+  const [viewClient, setViewClient] = useState(null);
+  const [editClient, setEditClient] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
+    loan_amount: "",
+    loan_status: "",
+    last_payment_date: "",
+    notes: "",
+  });
+  const [deleteClient, setDeleteClient] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const getAlluser = async () => {
     try {
@@ -153,24 +173,21 @@ const ClientPage = () => {
                     <td>{value.last_payment_date}</td>
                     <td>{value.notes}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/clientEdit/${value.id}`}
-                        className="edit-icon"
-                      >
-                        <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/clientView/${value.id}`}
-                        className="view-icon"
-                      >
-                        <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/clientDelete/${value.id}`}
-                        className="delete-icon"
-                      >
-                        <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      <td className="icon-buttons">
+                        <button className="edit-icon" onClick={() => {
+                          setEditClient(value);
+                          setEditFormData({ ...value });
+                        }}>
+                          <i className="fa-solid fa-edit"></i>
+                        </button>
+                        <button className="view-icon" onClick={() => setViewClient(value)}>
+                          <i className="fa-solid fa-eye"></i>
+                        </button>
+                        <button className="delete-icon" onClick={() => setDeleteClient(value)}>
+                          <i className="fa-solid fa-trash"></i>
+                        </button>
+                      </td>
+
                     </td>
                   </tr>
                 ))}
@@ -186,6 +203,145 @@ const ClientPage = () => {
                 )}
               </tbody>
             </table>
+            {editClient && (
+              <div className="popup-overlay-create">
+                <div
+                  className="popup-content-create"
+                  style={{
+                    width: "90vw",
+                    maxWidth: "1000px",
+                    background: "#fff",
+                    padding: "30px",
+                    borderRadius: "10px",
+                    position: "relative",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                    overflowX: "auto",
+                  }}
+                >
+
+                  <button
+                    onClick={() => setEditClient(null)}
+                    className="popup-close-create"
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      fontSize: "24px",
+                      background: "transparent",
+                      border: "none",
+                      color: "red",
+                    }}
+                  >
+                    <IoIosCloseCircleOutline />
+                  </button>
+                  <h3 style={{ textAlign: "center", marginBottom: "20px" }}>
+                    Edit Client <FaUserEdit />
+                  </h3>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        await axios.put(
+                          `http://localhost:3008/account/API/V1/common?table=client&id=${editClient.id}`,
+                          editFormData
+                        );
+                        await getAlluser();
+                        setEditClient(null);
+                      } catch {
+                        alert("Failed to update client.");
+                      }
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        gap: "20px",
+                        marginBottom: "20px",
+                      }}
+                    >
+                      {Object.keys(editFormData).map((key) => (
+                        <div key={key}>
+                          <label>{key.replaceAll("_", " ").toUpperCase()}</label>
+                          <input
+                            type="text"
+                            value={editFormData[key]}
+                            onChange={(e) =>
+                              setEditFormData({ ...editFormData, [key]: e.target.value })
+                            }
+                            style={{
+                              padding: "10px",
+                              width: "100%",
+                              borderRadius: "6px",
+                              border: "1px solid #ccc",
+                              marginTop: "5px",
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="submit"
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        backgroundColor: "#007bff",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "6px",
+                      }}
+                    >
+                      Save Changes
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+
+            {deleteClient && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ maxWidth: "500px", background: "#fff", padding: "30px", borderRadius: "8px", position: "relative" }}>
+                  <button onClick={() => setDeleteClient(null)} className="popup-close-create" style={{ position: "absolute", top: "10px", right: "10px", fontSize: "24px", background: "transparent", border: "none", color: "red" }}>
+                    ✖
+                  </button>
+                  <h3>Confirm Delete <MdAutoDelete /></h3>
+                  <p>Are you sure you want to delete <strong>{deleteClient.name}</strong>? This action cannot be undone.</p>
+                  <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+                    <button onClick={() => setDeleteClient(null)} style={{ padding: "8px 16px", backgroundColor: "#ccc", border: "none", borderRadius: "4px" }}>
+                      Cancel
+                    </button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await axios.delete(`http://localhost:3008/account/API/V1/common?table=client&id=${deleteClient.id}`);
+                          await getAlluser();
+                          setDeleteClient(null);
+                          setShowDeletePopup(true);
+                        } catch {
+                          alert("Failed to delete.");
+                        }
+                      }}
+                      style={{ padding: "8px 16px", backgroundColor: "#dc3545", color: "#fff", border: "none", borderRadius: "4px" }}
+                    >
+                      Yes, Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center", padding: "30px", background: "#fff", borderRadius: "8px", maxWidth: "400px" }}>
+                  <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Client has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)} style={{ marginTop: "15px", padding: "8px 16px", backgroundColor: "#007bff", color: "#fff", border: "none", borderRadius: "4px" }}>
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
             {showPopup && (
               <div
                 className="popup-overlay-create"
@@ -194,22 +350,41 @@ const ClientPage = () => {
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
+                  style={{
+                    background: "#fff",
+                    padding: "30px",
+                    borderRadius: "10px",
+                    width: "600px",
+                    position: "relative",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                  }}
                 >
                   <button
                     className="popup-close-create"
                     onClick={() => setShowPopup(false)}
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      fontSize: "24px",
+                      background: "transparent",
+                      border: "none",
+                      color: "red",
+                      cursor: "pointer",
+                    }}
                   >
                     <CiCircleRemove />
                   </button>
                   <CreateClient
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // refresh the list
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>
