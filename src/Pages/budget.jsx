@@ -8,12 +8,22 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import { CiCircleRemove } from "react-icons/ci";
 import CreateBudget from "./createBudget";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const BudgetPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewBudget, setViewBudget] = useState(null);
+  const [editBudget, setEditBudget] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    category: "",
+    amount: "",
+    year: ""
+  });
+  const [deleteBudget, setDeleteBudget] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -137,24 +147,19 @@ const BudgetPage = () => {
                     <td>{value.amount}</td>
                     <td>{value.year}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/budgetEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditBudget(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/budgetView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewBudget(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/budgetDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteBudget(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -170,19 +175,94 @@ const BudgetPage = () => {
                 )}
               </tbody>
             </table>
+            {editBudget && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditBudget(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Budget</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=budget&id=${editBudget.id}`,
+                        editFormData
+                      );
+                      await getAllBudget();
+                      setEditBudget(null);
+                    } catch {
+                      alert("Failed to update budget");
+                    }
+                  }}>
+                    {["category", "amount", "year"].map((field) => (
+                      <div key={field}>
+                        <label>{field.toUpperCase()}</label>
+                        <input
+                          type={field === "amount" ? "number" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewBudget && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewBudget(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Budget Details</h3>
+                  <p><strong>Category:</strong> {viewBudget.category}</p>
+                  <p><strong>Amount:</strong> {viewBudget.amount}</p>
+                  <p><strong>Year:</strong> {viewBudget.year}</p>
+                </div>
+              </div>
+            )}
+            {deleteBudget && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteBudget(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete the budget for <strong>{deleteBudget.category}</strong>?</p>
+                  <button onClick={() => setDeleteBudget(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=budget&id=${deleteBudget.id}`);
+                      await getAllBudget();
+                      setDeleteBudget(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Budget record has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
+                  <button className="popup-close-create" onClick={() => setShowPopup(false)}>
                     <CiCircleRemove />
                   </button>
                   <CreateBudget
@@ -194,6 +274,7 @@ const BudgetPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

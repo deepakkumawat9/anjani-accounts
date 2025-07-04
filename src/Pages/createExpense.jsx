@@ -9,7 +9,7 @@ import { MdDescription, MdDriveFileRenameOutline, MdEmail, MdOutlineDateRange } 
 import { SiDatefns } from "react-icons/si";
 import { TbPasswordUser } from "react-icons/tb";
 
-const CreateExpense = () => {
+const CreateExpense = ({ onUserCreated }) => {
   const InisitalState = {
     description: "",
     amount: "",
@@ -32,17 +32,21 @@ const CreateExpense = () => {
     event.preventDefault();
     try {
       const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=Expense ",
+        "http://localhost:3008/account/API/V1/common?table=Expense",
         data
       );
-      console.log(response, "response");
       if (response.status === 201) {
         setShowPopup(true);
+        setTimeout(() => {
+          setShowPopup(false);
+          if (onUserCreated) onUserCreated();
+        }, 1000);
       }
     } catch (error) {
       console.log(error.message);
     }
   };
+
 
   return (
     <div className="sale-container-create">
@@ -88,7 +92,7 @@ const CreateExpense = () => {
         </div>
         <label className="input-lable">Category</label>
         <div className="input-groups">
-        <BiCategory className="input-icon" />
+          <BiCategory className="input-icon" />
           <input
             type="text"
             name="category"

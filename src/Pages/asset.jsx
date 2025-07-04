@@ -11,12 +11,24 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import CreateAccount from "./createAccount";
 import CreateAsset from "./createAsset";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const AssetPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewAsset, setViewAsset] = useState(null);
+  const [editAsset, setEditAsset] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    name: "",
+    type: "",
+    value: "",
+    purchase_date: "",
+    description: ""
+  });
+  const [deleteAsset, setDeleteAsset] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -154,18 +166,19 @@ const AssetPage = () => {
                     <td>{value.purchase_date}</td>
                     <td>{value.description}</td>
                     <td className="icon-buttons">
-                      <Link to={`/assetEdit/${value.id}`} className="edit-icon">
+                      <button className="edit-icon" onClick={() => {
+                        setEditAsset(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link to={`/assetView/${value.id}`} className="view-icon">
+                      </button>
+                      <button className="view-icon" onClick={() => setViewAsset(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/assetDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteAsset(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -181,11 +194,91 @@ const AssetPage = () => {
                 )}
               </tbody>
             </table>
+            {editAsset && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditAsset(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Asset</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=asset&id=${editAsset.id}`,
+                        editFormData
+                      );
+                      await getAlluser();
+                      setEditAsset(null);
+                    } catch {
+                      alert("Failed to update asset");
+                    }
+                  }}>
+                    {["name", "type", "value", "purchase_date", "description"].map((field) => (
+                      <div key={field}>
+                        <label>{field.replace("_", " ").toUpperCase()}</label>
+                        <input
+                          type={field === "value" ? "number" : field === "purchase_date" ? "date" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewAsset && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewAsset(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Asset Details</h3>
+                  <p><strong>Name:</strong> {viewAsset.name}</p>
+                  <p><strong>Type:</strong> {viewAsset.type}</p>
+                  <p><strong>Value:</strong> {viewAsset.value}</p>
+                  <p><strong>Purchase Date:</strong> {viewAsset.purchase_date}</p>
+                  <p><strong>Description:</strong> {viewAsset.description}</p>
+                </div>
+              </div>
+            )}
+            {deleteAsset && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteAsset(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete asset <strong>{deleteAsset.name}</strong>?</p>
+                  <button onClick={() => setDeleteAsset(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=asset&id=${deleteAsset.id}`);
+                      await getAlluser();
+                      setDeleteAsset(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete asset");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Asset has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
@@ -205,6 +298,7 @@ const AssetPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

@@ -11,12 +11,18 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import CreateAccount from "./createAccount";
 import CreateInvoice from "./createInvoices";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const InvoicePage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewInvoice, setViewInvoice] = useState(null);
+  const [editInvoice, setEditInvoice] = useState(null);
+  const [editFormData, setEditFormData] = useState({});
+  const [deleteInvoice, setDeleteInvoice] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -151,24 +157,21 @@ const InvoicePage = () => {
                     <td>{value.createdAt}</td>
                     <td>{value.updatedAt}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/invoiceEdit/${value.id}`}
-                        className="edit-icon"
-                      >
-                        <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/invioceView/${value.id}`}
-                        className="view-icon"
-                      >
-                        <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/invoiceDelete/${value.id}`}
-                        className="delete-icon"
-                      >
-                        <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      <td className="icon-buttons">
+                        <button className="edit-icon" onClick={() => {
+                          setEditInvoice(value);
+                          setEditFormData({ ...value });
+                        }}>
+                          <i className="fa-solid fa-edit"></i>
+                        </button>
+                        <button className="view-icon" onClick={() => setViewInvoice(value)}>
+                          <i className="fa-solid fa-eye"></i>
+                        </button>
+                        <button className="delete-icon" onClick={() => setDeleteInvoice(value)}>
+                          <i className="fa-solid fa-trash"></i>
+                        </button>
+                      </td>
+
                     </td>
                   </tr>
                 ))}
@@ -184,14 +187,91 @@ const InvoicePage = () => {
                 )}
               </tbody>
             </table>
+            {viewInvoice && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewInvoice(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Invoice Details</h3>
+                  <p><strong>Invoice Number:</strong> {viewInvoice.invoice_number}</p>
+                  <p><strong>Date Issued:</strong> {viewInvoice.date_issued}</p>
+                  <p><strong>Due Date:</strong> {viewInvoice.due_date}</p>
+                  <p><strong>Amount:</strong> {viewInvoice.amount}</p>
+                  <p><strong>Status:</strong> {viewInvoice.status}</p>
+                  <p><strong>Customer ID:</strong> {viewInvoice.customer_id}</p>
+                </div>
+              </div>
+            )}
+            {editInvoice && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditInvoice(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Invoice</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(`http://localhost:3008/account/API/V1/common?table=invoice&id=${editInvoice.id}`, editFormData);
+                      await getAlluser();
+                      setEditInvoice(null);
+                    } catch {
+                      alert("Update failed");
+                    }
+                  }}>
+                    {["invoice_number", "date_issued", "due_date", "amount", "status", "customer_id"].map((field) => (
+                      <div key={field}>
+                        <label>{field.replace(/_/g, " ").toUpperCase()}</label>
+                        <input
+                          type="text"
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {deleteInvoice && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteInvoice(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete invoice <strong>{deleteInvoice.invoice_number}</strong>?</p>
+                  <button onClick={() => setDeleteInvoice(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=invoice&id=${deleteInvoice.id}`);
+                      await getAlluser();
+                      setDeleteInvoice(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete invoice");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Invoice has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()} // Prevent outer click from closing
                 >
                   <button
                     className="popup-close-create"
@@ -202,12 +282,13 @@ const InvoicePage = () => {
                   <CreateInvoice
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // Refresh
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

@@ -17,6 +17,15 @@ const AuditTrailPage = () => {
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewAudit, setViewAudit] = useState(null);
+  const [editAudit, setEditAudit] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    action: "",
+    resource_type: "",
+    user_id: ""
+  });
+  const [deleteAudit, setDeleteAudit] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -145,25 +154,19 @@ const AuditTrailPage = () => {
                     <td>{value.action}</td>
                     <td>{value.resource_type}</td>
                     <td>{value.user_id}</td>
-                    <td className="icon-buttons">
-                      <Link
-                        to={`/auditTrailEdit/${value.id}`}
-                        className="edit-icon"
-                      >
-                        <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/auditTrailView/${value.id}`}
-                        className="view-icon"
-                      >
+                    <td className="icon-buttons"><button className="edit-icon" onClick={() => {
+                      setEditAudit(value);
+                      setEditFormData({ ...value });
+                    }}>
+                      <i className="fa-solid fa-edit"></i>
+                    </button>
+                      <button className="view-icon" onClick={() => setViewAudit(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/auditTrailDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteAudit(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -179,19 +182,87 @@ const AuditTrailPage = () => {
                 )}
               </tbody>
             </table>
+            {editAudit && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditAudit(null)}>✖</button>
+                  <h3 style={{ textAlign: "center" }}>Edit Audit Trail</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/auditTrail?id=${editAudit.id}`,
+                        editFormData
+                      );
+                      await getAlluser();
+                      setEditAudit(null);
+                    } catch {
+                      alert("Update failed.");
+                    }
+                  }}>
+                    {["action", "resource_type", "user_id"].map((field) => (
+                      <div key={field}>
+                        <label>{field.toUpperCase()}</label>
+                        <input
+                          type="text"
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewAudit && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewAudit(null)}>✖</button>
+                  <h3 style={{ textAlign: "center" }}>Audit Trail Details</h3>
+                  <p><strong>Action:</strong> {viewAudit.action}</p>
+                  <p><strong>Resource Type:</strong> {viewAudit.resource_type}</p>
+                  <p><strong>User ID:</strong> {viewAudit.user_id}</p>
+                </div>
+              </div>
+            )}
+            {deleteAudit && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteAudit(null)}>✖</button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete action <strong>{deleteAudit.action}</strong>?</p>
+                  <button onClick={() => setDeleteAudit(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/auditTrail?id=${deleteAudit.id}`);
+                      await getAlluser();
+                      setDeleteAudit(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Delete failed.");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <h3 style={{ color: "green" }}>Successfully Deleted</h3>
+                  <p>Audit Trail entry has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
+                  <button className="popup-close-create" onClick={() => setShowPopup(false)}>
                     <CiCircleRemove />
                   </button>
                   <CreateAuditTrail
@@ -203,6 +274,7 @@ const AuditTrailPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

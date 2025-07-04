@@ -10,12 +10,24 @@ import { IoCellularSharp } from "react-icons/io5";
 import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import { Link } from "react-router-dom";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const SalesPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewSale, setViewSale] = useState(null);
+  const [editSale, setEditSale] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    productName: "",
+    quantity: "",
+    price: "",
+    totalAmount: "",
+    saleDate: "",
+  });
+  const [deleteSale, setDeleteSale] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -51,16 +63,16 @@ const SalesPage = () => {
   }, []);
 
   const handleSearch = () => {
-    const filtered = alldata.filter(user => 
-      String(user.productName).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.Quantity).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.totalAmount).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.saleDate).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.price).toLowerCase().includes(searchData.toLowerCase()) 
+    const filtered = alldata.filter(user =>
+      String(user.productName).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.Quantity).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.totalAmount).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.saleDate).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.price).toLowerCase().includes(searchData.toLowerCase())
     );
     setFindData(filtered);
-  };  
-  
+  };
+
   return (
     <>
       <div className="sales-create">
@@ -140,18 +152,19 @@ const SalesPage = () => {
                     <td>{value.totalAmount}</td>
                     <td>{value.saleDate}</td>
                     <td className="icon-buttons">
-                      <Link to={`/salesEdit/${value.id}`} className="edit-icon">
+                      <button className="edit-icon" onClick={() => {
+                        setEditSale(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link to={`/salesView/${value.id}`} className="view-icon">
+                      </button>
+                      <button className="view-icon" onClick={() => setViewSale(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/salesDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteSale(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -167,14 +180,93 @@ const SalesPage = () => {
                 )}
               </tbody>
             </table>
+            {viewSale && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewSale(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Sale Details</h3>
+                  <p><strong>Product:</strong> {viewSale.productName}</p>
+                  <p><strong>Quantity:</strong> {viewSale.quantity}</p>
+                  <p><strong>Price:</strong> {viewSale.price}</p>
+                  <p><strong>Total:</strong> {viewSale.totalAmount}</p>
+                  <p><strong>Date:</strong> {viewSale.saleDate}</p>
+                </div>
+              </div>
+            )}
+            {editSale && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditSale(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Sale</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(`http://localhost:3008/account/API/V1/common?table=sale&id=${editSale.id}`, editFormData);
+                      await getAlluser();
+                      setEditSale(null);
+                    } catch {
+                      alert("Failed to update sale");
+                    }
+                  }}>
+                    {Object.keys(editFormData).map((key) => (
+                      <div key={key}>
+                        <label>{key.replace(/([A-Z])/g, " $1").toUpperCase()}</label>
+                        <input
+                          type={key.toLowerCase().includes("date") ? "date" : "text"}
+                          value={editFormData[key]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {deleteSale && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteSale(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete <strong>{deleteSale.productName}</strong>?</p>
+                  <button onClick={() => setDeleteSale(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=sale&id=${deleteSale.id}`);
+                      await getAlluser();
+                      setDeleteSale(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete sale");
+                    }
+                  }}>
+                    Yes, Delete
+                  </button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Sale has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()} // Prevent closing on content click
                 >
                   <button
                     className="popup-close-create"
@@ -185,12 +277,13 @@ const SalesPage = () => {
                   <CreateSale
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // Refresh list
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

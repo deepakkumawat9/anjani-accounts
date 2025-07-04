@@ -10,12 +10,22 @@ import { IoCellularSharp } from "react-icons/io5";
 import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import CreatePurchase from "./createPurchase";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const PurchasePage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewPurchase, setViewPurchase] = useState(null);
+  const [editPurchase, setEditPurchase] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    productName: "",
+    quantity: "",
+    price: ""
+  });
+  const [deletePurchase, setDeletePurchase] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -138,24 +148,19 @@ const PurchasePage = () => {
                     <td>{value.quantity}</td>
                     <td>{value.price}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/purchaseEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditPurchase(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/purchaseView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewPurchase(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/purchaseDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeletePurchase(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -171,6 +176,84 @@ const PurchasePage = () => {
                 )}
               </tbody>
             </table>
+            {viewPurchase && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewPurchase(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Purchase Details</h3>
+                  <p><strong>Product Name:</strong> {viewPurchase.productName}</p>
+                  <p><strong>Quantity:</strong> {viewPurchase.quantity}</p>
+                  <p><strong>Price:</strong> {viewPurchase.price}</p>
+                </div>
+              </div>
+            )}
+            {editPurchase && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditPurchase(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Purchase</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(`http://localhost:3008/account/API/V1/common?table=purchase&id=${editPurchase.id}`, editFormData);
+                      await getAlluser();
+                      setEditPurchase(null);
+                    } catch {
+                      alert("Failed to update");
+                    }
+                  }}>
+                    {["productName", "quantity", "price"].map((field) => (
+                      <div key={field}>
+                        <label>{field.toUpperCase()}</label>
+                        <input
+                          type={field === "quantity" || field === "price" ? "number" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {deletePurchase && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeletePurchase(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete <strong>{deletePurchase.productName}</strong>?</p>
+                  <button onClick={() => setDeletePurchase(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=purchase&id=${deletePurchase.id}`);
+                      await getAlluser();
+                      setDeletePurchase(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Purchase has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
               <div
                 className="popup-overlay-create"
@@ -179,22 +262,43 @@ const PurchasePage = () => {
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
+                  style={{
+                    background: "#fff",
+                    padding: "30px",
+                    borderRadius: "10px",
+                    width: "600px",
+                    position: "relative",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                    margin: "auto",
+                    zIndex: 10000,
+                  }}
                 >
                   <button
                     className="popup-close-create"
                     onClick={() => setShowPopup(false)}
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      fontSize: "24px",
+                      background: "transparent",
+                      border: "none",
+                      color: "red",
+                      cursor: "pointer"
+                    }}
                   >
                     <CiCircleRemove />
                   </button>
                   <CreatePurchase
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // Refresh the table
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

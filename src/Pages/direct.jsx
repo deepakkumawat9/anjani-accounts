@@ -11,12 +11,23 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import { Link } from "react-router-dom";
 import CreateDirect from "./createDirect";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const DirectPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewDirect, setViewDirect] = useState(null);
+  const [editDirect, setEditDirect] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    amount: "",
+    transaction_date: "",
+    description: "",
+    category: ""
+  });
+  const [deleteDirect, setDeleteDirect] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -146,24 +157,19 @@ const DirectPage = () => {
                     <td>{value.description}</td>
                     <td>{value.category}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/directEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditDirect(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/directView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewDirect(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/directDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteDirect(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -179,6 +185,85 @@ const DirectPage = () => {
                 )}
               </tbody>
             </table>
+            {editDirect && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditDirect(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Direct Entry</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(`http://localhost:3008/account/API/V1/common?table=Direct&id=${editDirect.id}`, editFormData);
+                      await getAlluser();
+                      setEditDirect(null);
+                    } catch {
+                      alert("Update failed");
+                    }
+                  }}>
+                    {["amount", "transaction_date", "description", "category"].map((field) => (
+                      <div key={field}>
+                        <label>{field.replace("_", " ").toUpperCase()}</label>
+                        <input
+                          type={field === "transaction_date" ? "date" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewDirect && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewDirect(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Direct Entry Details</h3>
+                  <p><strong>Amount:</strong> {viewDirect.amount}</p>
+                  <p><strong>Date:</strong> {viewDirect.transaction_date}</p>
+                  <p><strong>Description:</strong> {viewDirect.description}</p>
+                  <p><strong>Category:</strong> {viewDirect.category}</p>
+                </div>
+              </div>
+            )}
+            {deleteDirect && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteDirect(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete this entry?</p>
+                  <button onClick={() => setDeleteDirect(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=Direct&id=${deleteDirect.id}`);
+                      await getAlluser();
+                      setDeleteDirect(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Direct entry has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
               <div
                 className="popup-overlay-create"
@@ -186,23 +271,44 @@ const DirectPage = () => {
               >
                 <div
                   className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()} // Prevents closing when clicking inside
+                  style={{
+                    background: "#fff",
+                    padding: "30px",
+                    borderRadius: "10px",
+                    width: "600px",
+                    position: "relative",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                    margin: "auto",
+                    zIndex: 10000
+                  }}
                 >
                   <button
                     className="popup-close-create"
                     onClick={() => setShowPopup(false)}
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      fontSize: "24px",
+                      background: "transparent",
+                      border: "none",
+                      color: "red",
+                      cursor: "pointer"
+                    }}
                   >
                     <CiCircleRemove />
                   </button>
                   <CreateDirect
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // refresh the direct list
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

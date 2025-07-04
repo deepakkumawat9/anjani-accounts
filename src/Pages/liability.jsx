@@ -8,12 +8,24 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import { CiCircleRemove } from "react-icons/ci";
 import CreateLiability from "./createLiability";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const LiabilityPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewLiability, setViewLiability] = useState(null);
+  const [editLiability, setEditLiability] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    name: "",
+    type: "",
+    amount: "",
+    due_date: "",
+    description: ""
+  });
+  const [deleteLiability, setDeleteLiability] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -142,24 +154,19 @@ const LiabilityPage = () => {
                     <td>{value.due_date}</td>
                     <td>{value.description}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/liabilityEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditLiability(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/liabilityView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewLiability(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/liabilityDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteLiability(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -175,6 +182,89 @@ const LiabilityPage = () => {
                 )}
               </tbody>
             </table>
+            {editLiability && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditLiability(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Liability</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=liability&id=${editLiability.id}`,
+                        editFormData
+                      );
+                      await getAllLiability();
+                      setEditLiability(null);
+                    } catch {
+                      alert("Failed to update liability");
+                    }
+                  }}>
+                    {["name", "type", "amount", "due_date", "description"].map((field) => (
+                      <div key={field}>
+                        <label>{field.toUpperCase()}</label>
+                        <input
+                          type={field === "amount" ? "number" : field.includes("date") ? "date" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewLiability && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewLiability(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Liability Details</h3>
+                  <p><strong>Name:</strong> {viewLiability.name}</p>
+                  <p><strong>Type:</strong> {viewLiability.type}</p>
+                  <p><strong>Amount:</strong> {viewLiability.amount}</p>
+                  <p><strong>Due Date:</strong> {viewLiability.due_date}</p>
+                  <p><strong>Description:</strong> {viewLiability.description}</p>
+                </div>
+              </div>
+            )}
+            {deleteLiability && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteLiability(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete <strong>{deleteLiability.name}</strong>?</p>
+                  <button onClick={() => setDeleteLiability(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=liability&id=${deleteLiability.id}`);
+                      await getAllLiability();
+                      setDeleteLiability(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Liability entry has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
               <div
                 className="popup-overlay-create"
@@ -199,6 +289,7 @@ const LiabilityPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

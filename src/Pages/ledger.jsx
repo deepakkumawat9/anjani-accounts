@@ -11,12 +11,22 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import { Link } from "react-router-dom";
 import CreateLedger from "../Pages/createLedger";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const LedgerPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewLedger, setViewLedger] = useState(null);
+  const [editLedger, setEditLedger] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    account_id: "",
+    amount: "",
+    balance: ""
+  });
+  const [deleteLedger, setDeleteLedger] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -154,24 +164,19 @@ const LedgerPage = () => {
                     <td>{value.amount}</td>
                     <td>{value.balance}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/ledgerEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditLedger(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/ledgerView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewLedger(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/ledgerDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteLedger(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -187,19 +192,91 @@ const LedgerPage = () => {
                 )}
               </tbody>
             </table>
+            {editLedger && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditLedger(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Ledger</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=ledger&id=${editLedger.id}`,
+                        editFormData
+                      );
+                      await getAlluser();
+                      setEditLedger(null);
+                    } catch {
+                      alert("Failed to update ledger");
+                    }
+                  }}>
+                    {["account_id", "amount", "balance"].map((field) => (
+                      <div key={field}>
+                        <label>{field.toUpperCase()}</label>
+                        <input
+                          type="text"
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewLedger && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewLedger(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Ledger Details</h3>
+                  <p><strong>Account ID:</strong> {viewLedger.account_id}</p>
+                  <p><strong>Amount:</strong> {viewLedger.amount}</p>
+                  <p><strong>Balance:</strong> {viewLedger.balance}</p>
+                </div>
+              </div>
+            )}
+            {deleteLedger && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteLedger(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete Ledger for <strong>{deleteLedger.account_id}</strong>?</p>
+                  <button onClick={() => setDeleteLedger(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=ledger&id=${deleteLedger.id}`);
+                      await getAlluser();
+                      setDeleteLedger(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete ledger");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Ledger entry has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
-                <div
-                  className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
+                <div className="popup-content-create" onClick={(e) => e.stopPropagation()}>
+                  <button className="popup-close-create" onClick={() => setShowPopup(false)}>
                     <CiCircleRemove />
                   </button>
                   <CreateLedger
@@ -211,6 +288,7 @@ const LedgerPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>
