@@ -1,130 +1,158 @@
 import axios from "axios";
-import React, { useEffect, useState } from "react";
-import { BsType } from "react-icons/bs";
-import { FaRegCheckCircle, FaSortAmountDown, FaUser } from "react-icons/fa";
-import { MdDriveFileRenameOutline, MdEmail, MdOutlineDateRange } from "react-icons/md";
-import { PiMoney } from "react-icons/pi";
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { MdOutlineDateRange } from "react-icons/md";
 import { RiAccountBox2Fill } from "react-icons/ri";
 import { SiTypeform } from "react-icons/si";
-import { TbPasswordUser, TbTransactionBitcoin } from "react-icons/tb";
+import { TbTransactionBitcoin } from "react-icons/tb";
+import { PiMoney } from "react-icons/pi";
 
-const CreateTransaction = () => {
-  const InisitalState = {
+const CreateTransaction = ({ onUserCreated }) => {
+  const initialState = {
     date: "",
     amount: "",
     type: "",
     transaction_type: "",
     account_id: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     try {
       const response = await axios.post(
         "http://localhost:3008/account/API/V1/common?table=transaction",
         data
       );
-      console.log(response, "response");
-      if (response.status === 201) {
+      if (response.status === 201 || response.status === 200) {
         setShowPopup(true);
+        setData(initialState);
+        onUserCreated?.();
       }
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating transaction:", error.message);
     }
   };
 
-
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Transaction <FaUser className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-      <label className="input-lable">Date</label>
-        <div className="input-groups">
-          <MdOutlineDateRange className="input-icon" />
-          <input
-            type="date"
-            name="date"
-            value={data.date}
-            placeholder="Enter your date ..."
-            onChange={handelChange}
-            required
-          />
+    <>
+      <button
+        onClick={() => onUserCreated?.()}
+        className="popup-close-icon"
+      >
+        <CiCircleRemove />
+      </button>
+      <h3><FaPlus /> Add New Transaction</h3>
+      <form className="popup-form" onSubmit={handleSubmit}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: "20px",
+          }}
+        >
+          <div>
+            <label>Date</label>
+            <div style={{ position: "relative" }}>
+              <MdOutlineDateRange style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="date"
+                name="date"
+                value={data.date}
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label>Amount</label>
+            <div style={{ position: "relative" }}>
+              <PiMoney style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="text"
+                name="amount"
+                value={data.amount}
+                placeholder="Enter amount"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label>Type</label>
+            <div style={{ position: "relative" }}>
+              <SiTypeform style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="text"
+                name="type"
+                value={data.type}
+                placeholder="Enter type"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label>Transaction Type</label>
+            <div style={{ position: "relative" }}>
+              <TbTransactionBitcoin style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="text"
+                name="transaction_type"
+                value={data.transaction_type}
+                placeholder="Enter transaction type"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label>Account ID</label>
+            <div style={{ position: "relative" }}>
+              <RiAccountBox2Fill style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="text"
+                name="account_id"
+                value={data.account_id}
+                placeholder="Enter account ID"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+          </div>
         </div>
-        <label className="input-lable">Amount</label>
-        <div className="input-groups">
-          <PiMoney className="input-icon" />
-          <input
-            type="text"
-            name="amount"
-            value={data.amount}
-            placeholder="Enter your amount ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Type</label>
-        <div className="input-groups">
-          <SiTypeform className="input-icon" />
-          <input
-            type="text"
-            name="type"
-            value={data.type}
-            placeholder="Enter your type ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Transaction_Type</label>
-        <div className="input-groups">
-          <TbTransactionBitcoin className="input-icon" />
-          <input
-            type="text"
-            name="transaction_type"
-            value={data.transaction_type}
-            placeholder="Enter your transaction_type ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Account_ID</label>
-        <div className="input-groups">
-          <RiAccountBox2Fill className="input-icon" />
-          <input
-            type="text"
-            name="account_id"
-            value={data.account_id}
-            placeholder="Enter your account_id ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        
-        <button className="create-submit-btn">Submit</button>
+
+        <button type="submit" className="popup-submit-btn">Submit</button>
       </form>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon"/>
-            <h3>Success</h3>
-            <p>User Transcation is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Transaction Created</h3>
+            <p>Transaction has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>Close</button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

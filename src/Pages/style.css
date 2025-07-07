@@ -1,0 +1,269 @@
+/* ---------------- User Management Page ---------------- */
+
+.user-management-container {
+    background: #fff;
+    padding: 2rem;
+    margin-left: 280px;
+    /* Sidebar space */
+    margin-right: 2rem;
+    margin-top: 2rem;
+    border-radius: 16px;
+    max-width: calc(100% - 270px);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.add-user-btn {
+    background-color: #a9c6f9;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.summary-cards {
+    display: flex;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.card {
+    flex: 1;
+    padding: 1rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background-color: #f3fdfa;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+}
+
+.card .icon {
+    font-size: 24px;
+    color: #4079f4;
+}
+
+.card.active {
+    background-color: #eaf2fe;
+}
+
+.card.inactive {
+    background-color: #f3fdfa;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background-color: #f6f6f6;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.search-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.user-table th,
+.user-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+}
+
+.user-table th:first-child {
+    border-top-left-radius: 12px;
+}
+
+.user-table th:last-child {
+    border-top-right-radius: 12px;
+}
+
+.user-table tr:last-child td:first-child {
+    border-bottom-left-radius: 12px;
+}
+
+.user-table tr:last-child td:last-child {
+    border-bottom-right-radius: 12px;
+}
+
+.status {
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status.active {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.status.inactive {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.actions .icon {
+    cursor: pointer;
+    margin-right: 0.8rem;
+    color: #555;
+}
+
+.actions .icon:hover {
+    color: #000;
+}
+
+/* ---------------- Reusable Popup Modal Styles ---------------- */
+
+.popup-overlay-create {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.popup-content-box {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.popup-close-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    color: red;
+    cursor: pointer;
+}
+
+/* ---------------- Input Group with Icon Inside ---------------- */
+
+.popup-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.popup-form label {
+    font-weight: 500;
+    margin-top: 10px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #333;
+}
+
+
+.popup-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.popup-form label {
+    font-weight: 500;
+    margin-top: 10px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #333;
+}
+
+.popup-form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid black;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #000;
+    outline: none;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+}
+
+.popup-submit-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.modal-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.cancel-btn,
+.delete-confirm {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    background-color: #ccc;
+    color: #333;
+}
+
+.delete-confirm {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+
+/* ---------------- Submit Button ---------------- */
+
+.popup-submit-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+}

@@ -1,100 +1,101 @@
 import axios from "axios";
-import React, { useEffect, useState } from "react";
-import { FaRegCheckCircle, FaUser } from "react-icons/fa";
-import { FcCustomerSupport } from "react-icons/fc";
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { MdDriveFileRenameOutline, MdEmail, MdPhone } from "react-icons/md";
+import { CiCircleRemove } from "react-icons/ci";
 
-import { MdDescription, MdDriveFileRenameOutline, MdEmail } from "react-icons/md";
-import { TbPasswordUser } from "react-icons/tb";
-
-const CreateCustometr = () => {
-  const InisitalState = {
+const CreateCustometr = ({ onUserCreated }) => {
+  const initialState = {
     name: "",
     email: "",
-    description: "",
+    phone: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
-    const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=customer ",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
+      const res = await axios.post("http://localhost:3008/account/api/v1/customer", data);
+      if (res.status === 201 || res.status === 200) {
         setShowPopup(true);
+        setData(initialState);
+        onUserCreated?.(); // refresh list
       }
-    } catch (error) {
-      console.log(error.message);
+    } catch (err) {
+      console.error("Error creating customer:", err.message);
     }
   };
 
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Customer <FcCustomerSupport className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-        <label className="input-lable">Name</label>
-        <div className="input-groups">
-          <MdDriveFileRenameOutline className="input-icon" />
+    <>
+      {/* Form Section */}
+      <form className="popup-form" onSubmit={handleSubmit}>
+        <h3><FaPlus /> Add New Customer</h3>
+
+        <label>Name</label>
+        <div style={{ position: "relative", marginBottom: "10px" }}>
+          <MdDriveFileRenameOutline className="input-icon" style={{ position: "absolute", top: "2px", left: "1px" }} />
           <input
+            style={{ paddingLeft: "36px" }}
             type="text"
             name="name"
             value={data.name}
-            placeholder="Enter your name ..."
-            onChange={handelChange}
+            placeholder="Enter name"
+            onChange={handleChange}
             required
           />
         </div>
-        <label className="input-lable">Email</label>
-        <div className="input-groups">
-          <MdEmail className="input-icon" />
+
+        <label>Email</label>
+        <div style={{ position: "relative", marginBottom: "10px" }}>
+          <MdEmail className="input-icon" style={{ position: "absolute", top: "2px", left: "1px" }} />
           <input
+            style={{ paddingLeft: "36px" }}
             type="email"
             name="email"
             value={data.email}
-            placeholder="Enter your email ..."
-            onChange={handelChange}
+            placeholder="Enter email"
+            onChange={handleChange}
             required
           />
         </div>
-        <label className="input-lable">Description</label>
-        <div className="input-groups">
-        <MdDescription className="input-icon" />
+
+        <label>Phone</label>
+        <div style={{ position: "relative", marginBottom: "10px" }}>
+          <MdPhone className="input-icon" style={{ position: "absolute", top: "2px", left: "1px" }} />
           <input
+            style={{ paddingLeft: "36px" }}
             type="text"
-            name="description"
-            value={data.description}
-            placeholder="Enter your description ..."
-            onChange={handelChange}
+            name="phone"
+            value={data.phone}
+            placeholder="Enter phone number"
+            onChange={handleChange}
             required
           />
         </div>
-        <button className="create-submit-btn">Submit</button>
+
+        <button type="submit" className="popup-submit-btn">Submit</button>
       </form>
+
+      {/* Success Popup */}
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon" />
-            <h3>Success</h3>
-            <p>Customer Created is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Customer Created</h3>
+            <p>Customer has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>Close</button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

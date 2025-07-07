@@ -1,5 +1,4 @@
-/* Updated Dashboard CSS */
-.dashboard-container {
+Updated Dashboard CSS .dashboard-container {
   display: flex;
   /* min-height: 100vh; */
   background-color: #f8f9fa;
@@ -816,8 +815,8 @@ input {
 }
 
 .user-table th {
-  background: #5cc310;
-  color: white;
+  background: #ffffff;
+  color: rgb(6, 6, 6);
 }
 
 .user-table tr:nth-child(even) {
