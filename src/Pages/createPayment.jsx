@@ -1,115 +1,190 @@
 import axios from "axios";
 import React, { useState } from "react";
-import { FaRegCheckCircle, FaSortAmountDown, FaUser } from "react-icons/fa";
-import { MdEmail, MdOutlineDateRange, MdPayment } from "react-icons/md";
+import { FaPlus, FaRegCheckCircle, FaSortAmountDown } from "react-icons/fa";
+import { MdOutlineDateRange, MdPayment } from "react-icons/md";
 import { PiInvoiceBold } from "react-icons/pi";
-import { TbPasswordUser } from "react-icons/tb";
+import { CiCircleRemove } from "react-icons/ci";
 
-const CreatePayment = () => {
-  const InisitalState = {
+const CreatePayment = ({ onUserCreated }) => {
+  const initialState = {
     payment_date: "",
     payment_amount: "",
     payment_method: "",
     invoice_id: "",
-    createdAt:"",
-    updatedAt:""
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     try {
       const response = await axios.post(
         "http://localhost:3008/account/API/V1/common?table=payment",
         data
       );
-      console.log(response, "response");
-      if (response.status === 201) {
+      if (response.status === 201 || response.status === 200) {
         setShowPopup(true);
+        setData(initialState);
+        onUserCreated?.();
       }
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating payment:", error.message);
     }
   };
 
-
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Payment <FaUser className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-      <label className="input-lable">Payment_Date</label>
-        <div className="input-groups">
-          <MdOutlineDateRange className="input-icon" />
-          <input
-            type="date"
-            name="payment_date"
-            value={data.payment_date}
-            placeholder="Enter your payment_date ..."
-            onChange={handelChange}
-            required
-          />
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "800px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Payment
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+              style={{
+                background: "transparent",
+                border: "none",
+                fontSize: "20px",
+                color: "red",
+                cursor: "pointer",
+              }}
+            >
+              <CiCircleRemove />
+            </button>
+          </div>
+
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="popup-form"
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              <div>
+                <label>Payment Date</label>
+                <div style={{ position: "relative" }}>
+                  <MdOutlineDateRange style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="date"
+                    name="payment_date"
+                    value={data.payment_date}
+                    onChange={handleChange}
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Payment Amount</label>
+                <div style={{ position: "relative" }}>
+                  <FaSortAmountDown style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="payment_amount"
+                    value={data.payment_amount}
+                    onChange={handleChange}
+                    placeholder="Enter amount"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Payment Method</label>
+                <div style={{ position: "relative" }}>
+                  <MdPayment style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="payment_method"
+                    value={data.payment_method}
+                    onChange={handleChange}
+                    placeholder="Enter method"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Invoice ID</label>
+                <div style={{ position: "relative" }}>
+                  <PiInvoiceBold style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="invoice_id"
+                    value={data.invoice_id}
+                    onChange={handleChange}
+                    placeholder="Enter invoice ID"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="popup-submit-btn"
+              style={{ marginTop: "30px" }}
+            >
+              Submit
+            </button>
+          </form>
         </div>
-        <label className="input-lable">Payment_Amount</label>
-        <div className="input-groups">
-          <FaSortAmountDown className="input-icon" />
-          <input
-            type="text"
-            name="payment_amount"
-            value={data.payment_amount}
-            placeholder="Enter your payment_amount ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Payment_Method</label>
-        <div className="input-groups">
-          <MdPayment className="input-icon" />
-          <input
-            type="text"
-            name="payment_method"
-            value={data.payment_method}
-            placeholder="Enter your payment_method ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Invoice_Id</label>
-        <div className="input-groups">
-          <PiInvoiceBold className="input-icon" />
-          <input
-            type="text"
-            name="invoice_id"
-            value={data.invoice_id}
-            placeholder="Enter your invoice_id ..."
-            onChange={handelChange}
-            required
-          />
-        </div>    
-        <button className="create-submit-btn">Submit</button>
-      </form>
+      </div>
+
+      {/* Success Popup */}
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon"/>
-            <h3>Success</h3>
-            <p>User Payment created is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Payment Created</h3>
+            <p>Payment has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

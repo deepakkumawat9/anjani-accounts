@@ -1,8 +1,13 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { FaRegCheckCircle } from "react-icons/fa";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
-import { MdOutlineRequestQuote, MdAttachMoney, MdCalendarToday, MdDateRange } from "react-icons/md";
+import {
+  MdOutlineRequestQuote,
+  MdAttachMoney,
+  MdCalendarToday,
+  MdDateRange,
+} from "react-icons/md";
 import { TbReportMoney } from "react-icons/tb";
 
 const CreateInvoice = ({ onUserCreated }) => {
@@ -30,13 +35,10 @@ const CreateInvoice = ({ onUserCreated }) => {
         "http://localhost:3008/account/API/V1/common?table=invoice",
         formData
       );
-      if (res.status === 201) {
+      if (res.status === 201 || res.status === 200) {
         setShowPopup(true);
-        setTimeout(() => {
-          setShowPopup(false);
-          setFormData(initialState);
-          if (onUserCreated) onUserCreated();
-        }, 2000);
+        setFormData(initialState);
+        if (onUserCreated) onUserCreated();
       }
     } catch (error) {
       console.error("Error creating invoice:", error.message);
@@ -53,139 +55,134 @@ const CreateInvoice = ({ onUserCreated }) => {
   };
 
   return (
-    <div className="popup-overlay-create">
-      <div
-        className="popup-content-create"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: "90vw",
-          maxWidth: "900px",
-          background: "#fff",
-          padding: "30px",
-          borderRadius: "10px",
-          position: "relative",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-          overflowX: "auto",
-        }}
-      >
-        <button
-          className="popup-close-create"
-          onClick={() => {
-            if (onUserCreated) onUserCreated(); // Close modal via parent
-          }}
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
           style={{
-            position: "absolute",
-            top: "10px",
-            right: "10px",
-            fontSize: "24px",
-            background: "transparent",
-            border: "none",
-            color: "red",
-            cursor: "pointer",
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "900px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
           }}
         >
-          <CiCircleRemove />
-        </button>
-
-        <h3 style={{ textAlign: "center", marginBottom: "20px" }}>
-          Add New Invoice <MdOutlineRequestQuote />
-        </h3>
-
-        <form onSubmit={handleSubmit}>
+          {/* Header */}
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "20px",
-              marginBottom: "20px",
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
             }}
           >
-            {Object.entries(formData).map(([key, value]) => (
-              <div key={key}>
-                <label>{key.replace(/_/g, " ").toUpperCase()}</label>
-                <div style={{ position: "relative" }}>
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: "50%",
-                      left: "10px",
-                      transform: "translateY(-50%)",
-                      color: "#777",
-                      fontSize: "18px",
-                    }}
-                  >
-                    {labelIcons[key]}
-                  </span>
-                  <input
-                    type={key.includes("date") ? "date" : key === "amount" || key === "customer_id" ? "number" : "text"}
-                    name={key}
-                    value={value}
-                    onChange={handleChange}
-                    required
-                    style={{
-                      padding: "12px 12px 12px 40px",
-                      width: "100%",
-                      borderRadius: "6px",
-                      border: "1px solid #ccc",
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Invoice
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+              style={{
+                background: "transparent",
+                border: "none",
+                fontSize: "20px",
+                color: "red",
+                cursor: "pointer",
+              }}
+            >
+              <CiCircleRemove />
+            </button>
           </div>
 
-          <button
-            type="submit"
-            style={{
-              width: "100%",
-              padding: "12px",
-              backgroundColor: "#007bff",
-              color: "#fff",
-              border: "none",
-              borderRadius: "6px",
-              fontWeight: "bold",
-            }}
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+            className="popup-form"
           >
-            Submit
-          </button>
-        </form>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              {Object.entries(formData).map(([key, value]) => (
+                <div key={key}>
+                  <label>{key.replace(/_/g, " ").toUpperCase()}</label>
+                  <div style={{ position: "relative" }}>
+                    <span
+                      style={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "10px",
+                        transform: "translateY(-50%)",
+                        color: "#777",
+                        fontSize: "18px",
+                      }}
+                    >
+                      {labelIcons[key]}
+                    </span>
+                    <input
+                      type={
+                        key.includes("date")
+                          ? "date"
+                          : key === "amount" || key === "customer_id"
+                            ? "number"
+                            : "text"
+                      }
+                      name={key}
+                      value={value}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        padding: "12px 12px 12px 40px",
+                        width: "100%",
+                        borderRadius: "6px",
+                        border: "1px solid #ccc",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              className="popup-submit-btn"
+              style={{ marginTop: "30px" }}
+            >
+              Submit
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Success Popup */}
       {showPopup && (
         <div className="popup-overlay-create">
           <div
-            className="popup-content-create"
-            style={{
-              textAlign: "center",
-              padding: "30px",
-              background: "#fff",
-              borderRadius: "8px",
-              maxWidth: "400px",
-              margin: "auto",
-            }}
+            className="popup-content-box"
+            style={{ textAlign: "center", maxWidth: "400px" }}
           >
             <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
-            <h3>Success</h3>
-            <p>Invoice Created Successfully</p>
+            <h3>Invoice Created</h3>
+            <p>Invoice has been added successfully.</p>
             <button
+              className="popup-submit-btn"
               onClick={() => setShowPopup(false)}
-              style={{
-                marginTop: "15px",
-                padding: "8px 16px",
-                backgroundColor: "#007bff",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
             >
               Close
             </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

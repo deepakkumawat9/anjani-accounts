@@ -40,77 +40,140 @@ const CreateAccount = ({ onUserCreated }) => {
 
   return (
     <>
-      <button onClick={() => onUserCreated?.()} className="popup-close-icon">
-        <CiCircleRemove />
-      </button>
-      <h3><FaPlus /> Add New Account</h3>
-      <form className="popup-form" onSubmit={handleSubmit}>
+      <div
+        className="popup-overlay-create"
+        onClick={() => onUserCreated?.()}
+      >
         <div
+          className="popup-content-box"
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: "20px",
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "700px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
           }}
+          onClick={(e) => e.stopPropagation()}
         >
-          <div>
-            <label>Name</label>
-            <div style={{ position: "relative" }}>
-              <MdDriveFileRenameOutline style={{ position: "absolute", top: "13px", left: "10px" }} />
-              <input
-                type="text"
-                name="name"
-                value={data.name}
-                onChange={handleChange}
-                placeholder="Enter name"
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Account
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+              style={{
+                background: "transparent",
+                border: "none",
+                fontSize: "20px",
+                color: "red",
+                cursor: "pointer",
+              }}
+            >
+              <CiCircleRemove />
+            </button>
           </div>
 
-          <div>
-            <label>Type</label>
-            <div style={{ position: "relative" }}>
-              <FiType style={{ position: "absolute", top: "13px", left: "10px" }} />
-              <input
-                type="text"
-                name="type"
-                value={data.type}
-                onChange={handleChange}
-                placeholder="Enter type"
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
-          </div>
+          {/* Form */}
+          <form
+            className="popup-form"
+            onSubmit={handleSubmit}
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              <div>
+                <label>Name</label>
+                <div style={{ position: "relative" }}>
+                  <MdDriveFileRenameOutline style={{ position: "absolute", top: "13px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="name"
+                    value={data.name}
+                    onChange={handleChange}
+                    placeholder="Enter name"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
 
-          <div>
-            <label>Balence</label>
-            <div style={{ position: "relative" }}>
-              <FaScaleBalanced style={{ position: "absolute", top: "13px", left: "10px" }} />
-              <input
-                type="text"
-                name="balence"
-                value={data.balence}
-                onChange={handleChange}
-                placeholder="Enter balance"
-                required
-                style={{ paddingLeft: "36px" }}
-              />
+              <div>
+                <label>Type</label>
+                <div style={{ position: "relative" }}>
+                  <FiType style={{ position: "absolute", top: "13px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="type"
+                    value={data.type}
+                    onChange={handleChange}
+                    placeholder="Enter type"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Balance</label>
+                <div style={{ position: "relative" }}>
+                  <FaScaleBalanced style={{ position: "absolute", top: "13px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="balence"
+                    value={data.balence}
+                    onChange={handleChange}
+                    placeholder="Enter balance"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+
+            <button
+              type="submit"
+              className="popup-submit-btn"
+              style={{ marginTop: "30px" }}
+            >
+              Submit
+            </button>
+          </form>
         </div>
-
-        <button type="submit" className="popup-submit-btn">Submit</button>
-      </form>
+      </div>
 
       {showPopup && (
         <div className="popup-overlay-create">
-          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+          <div
+            className="popup-content-box"
+            style={{ textAlign: "center", maxWidth: "400px" }}
+          >
             <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
             <h3>Account Created</h3>
             <p>Account has been added successfully.</p>
-            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>Close</button>
+            <button
+              className="popup-submit-btn"
+              onClick={() => setShowPopup(false)}
+            >
+              Close
+            </button>
           </div>
         </div>
       )}

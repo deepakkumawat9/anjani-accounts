@@ -26,7 +26,7 @@ const CreateCustometr = ({ onUserCreated }) => {
       if (res.status === 201 || res.status === 200) {
         setShowPopup(true);
         setData(initialState);
-        onUserCreated?.(); // refresh list
+        onUserCreated?.();
       }
     } catch (err) {
       console.error("Error creating customer:", err.message);
@@ -35,63 +35,116 @@ const CreateCustometr = ({ onUserCreated }) => {
 
   return (
     <>
-      {/* Form Section */}
-      <form className="popup-form" onSubmit={handleSubmit}>
-        <h3><FaPlus /> Add New Customer</h3>
+      <div
+        className="popup-overlay-create"
+        onClick={() => onUserCreated?.()}
+      >
+        <div
+          className="popup-content-box"
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "600px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Customer
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+              style={{
+                background: "transparent",
+                border: "none",
+                fontSize: "20px",
+                color: "red",
+                cursor: "pointer",
+              }}
+            >
+              <CiCircleRemove />
+            </button>
+          </div>
 
-        <label>Name</label>
-        <div style={{ position: "relative", marginBottom: "10px" }}>
-          <MdDriveFileRenameOutline className="input-icon" style={{ position: "absolute", top: "2px", left: "1px" }} />
-          <input
-            style={{ paddingLeft: "36px" }}
-            type="text"
-            name="name"
-            value={data.name}
-            placeholder="Enter name"
-            onChange={handleChange}
-            required
-          />
+          {/* Form */}
+          <form
+            className="popup-form"
+            onSubmit={handleSubmit}
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <label>Name</label>
+            <div style={{ position: "relative", marginBottom: "15px" }}>
+              <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="text"
+                name="name"
+                value={data.name}
+                placeholder="Enter name"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+
+            <label>Email</label>
+            <div style={{ position: "relative", marginBottom: "15px" }}>
+              <MdEmail style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="email"
+                name="email"
+                value={data.email}
+                placeholder="Enter email"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+
+            <label>Phone</label>
+            <div style={{ position: "relative", marginBottom: "15px" }}>
+              <MdPhone style={{ position: "absolute", top: "10px", left: "10px" }} />
+              <input
+                type="text"
+                name="phone"
+                value={data.phone}
+                placeholder="Enter phone number"
+                onChange={handleChange}
+                required
+                style={{ paddingLeft: "36px" }}
+              />
+            </div>
+
+            <button type="submit" className="popup-submit-btn" style={{ marginTop: "20px" }}>
+              Submit
+            </button>
+          </form>
         </div>
+      </div>
 
-        <label>Email</label>
-        <div style={{ position: "relative", marginBottom: "10px" }}>
-          <MdEmail className="input-icon" style={{ position: "absolute", top: "2px", left: "1px" }} />
-          <input
-            style={{ paddingLeft: "36px" }}
-            type="email"
-            name="email"
-            value={data.email}
-            placeholder="Enter email"
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <label>Phone</label>
-        <div style={{ position: "relative", marginBottom: "10px" }}>
-          <MdPhone className="input-icon" style={{ position: "absolute", top: "2px", left: "1px" }} />
-          <input
-            style={{ paddingLeft: "36px" }}
-            type="text"
-            name="phone"
-            value={data.phone}
-            placeholder="Enter phone number"
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <button type="submit" className="popup-submit-btn">Submit</button>
-      </form>
-
-      {/* Success Popup */}
       {showPopup && (
         <div className="popup-overlay-create">
-          <div className="popup-content-box" style={{ textAlign: "center" }}>
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
             <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
             <h3>Customer Created</h3>
             <p>Customer has been added successfully.</p>
-            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>Close</button>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}

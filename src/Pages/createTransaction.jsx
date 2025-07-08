@@ -44,103 +44,145 @@ const CreateTransaction = ({ onUserCreated }) => {
 
   return (
     <>
-      <button
-        onClick={() => onUserCreated?.()}
-        className="popup-close-icon"
+      <div
+        style={{
+          backgroundColor: "#f9f9f9",
+          padding: "0",
+          maxWidth: "1000px",
+          width: "100%",
+          borderRadius: "10px",
+          overflow: "hidden",
+          position: "relative",
+        }}
       >
-        <CiCircleRemove />
-      </button>
-      <h3><FaPlus /> Add New Transaction</h3>
-      <form className="popup-form" onSubmit={handleSubmit}>
+        {/* Header */}
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: "20px",
+            background: "#fff",
+            padding: "15px 20px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+
           }}
         >
-          <div>
-            <label>Date</label>
-            <div style={{ position: "relative" }}>
-              <MdOutlineDateRange style={{ position: "absolute", top: "10px", left: "10px" }} />
-              <input
-                type="date"
-                name="date"
-                value={data.date}
-                onChange={handleChange}
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label>Amount</label>
-            <div style={{ position: "relative" }}>
-              <PiMoney style={{ position: "absolute", top: "10px", left: "10px" }} />
-              <input
-                type="text"
-                name="amount"
-                value={data.amount}
-                placeholder="Enter amount"
-                onChange={handleChange}
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label>Type</label>
-            <div style={{ position: "relative" }}>
-              <SiTypeform style={{ position: "absolute", top: "10px", left: "10px" }} />
-              <input
-                type="text"
-                name="type"
-                value={data.type}
-                placeholder="Enter type"
-                onChange={handleChange}
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label>Transaction Type</label>
-            <div style={{ position: "relative" }}>
-              <TbTransactionBitcoin style={{ position: "absolute", top: "10px", left: "10px" }} />
-              <input
-                type="text"
-                name="transaction_type"
-                value={data.transaction_type}
-                placeholder="Enter transaction type"
-                onChange={handleChange}
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label>Account ID</label>
-            <div style={{ position: "relative" }}>
-              <RiAccountBox2Fill style={{ position: "absolute", top: "10px", left: "10px" }} />
-              <input
-                type="text"
-                name="account_id"
-                value={data.account_id}
-                placeholder="Enter account ID"
-                onChange={handleChange}
-                required
-                style={{ paddingLeft: "36px" }}
-              />
-            </div>
-          </div>
+          <h3 style={{ margin: 0 }}>
+            <FaPlus style={{ marginRight: "8px" }} />
+            Add New Transaction
+          </h3>
+          <button
+            onClick={() => onUserCreated?.()}
+            className="popup-close-icon"
+            style={{
+              background: "transparent",
+              border: "none",
+              fontSize: "20px",
+              color: "red",
+              cursor: "pointer",
+            }}
+          >
+            <CiCircleRemove />
+          </button>
         </div>
 
-        <button type="submit" className="popup-submit-btn">Submit</button>
-      </form>
+        {/* Form Section */}
+        <form
+          className="popup-form"
+          onSubmit={handleSubmit}
+          style={{ padding: "30px", backgroundColor: "#f9f9f9" }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "20px",
+            }}
+          >
+            <div>
+              <label>Date</label>
+              <div style={{ position: "relative" }}>
+                <MdOutlineDateRange style={{ position: "absolute", top: "10px", left: "10px" }} />
+                <input
+                  type="date"
+                  name="date"
+                  value={data.date}
+                  onChange={handleChange}
+                  required
+                  style={{ paddingLeft: "36px" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label>Amount</label>
+              <div style={{ position: "relative" }}>
+                <PiMoney style={{ position: "absolute", top: "10px", left: "10px" }} />
+                <input
+                  type="text"
+                  name="amount"
+                  value={data.amount}
+                  placeholder="Enter amount"
+                  onChange={handleChange}
+                  required
+                  style={{ paddingLeft: "36px" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label>Type</label>
+              <div style={{ position: "relative" }}>
+                <SiTypeform style={{ position: "absolute", top: "10px", left: "10px" }} />
+                <input
+                  type="text"
+                  name="type"
+                  value={data.type}
+                  placeholder="Enter type"
+                  onChange={handleChange}
+                  required
+                  style={{ paddingLeft: "36px" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label>Transaction Type</label>
+              <div style={{ position: "relative" }}>
+                <TbTransactionBitcoin style={{ position: "absolute", top: "10px", left: "10px" }} />
+                <input
+                  type="text"
+                  name="transaction_type"
+                  value={data.transaction_type}
+                  placeholder="Enter transaction type"
+                  onChange={handleChange}
+                  required
+                  style={{ paddingLeft: "36px" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label>Account ID</label>
+              <div style={{ position: "relative" }}>
+                <RiAccountBox2Fill style={{ position: "absolute", top: "10px", left: "10px" }} />
+                <input
+                  type="text"
+                  name="account_id"
+                  value={data.account_id}
+                  placeholder="Enter account ID"
+                  onChange={handleChange}
+                  required
+                  style={{ paddingLeft: "36px" }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" className="popup-submit-btn" style={{ marginTop: "30px" }}>
+            Submit
+          </button>
+        </form>
+      </div>
 
       {showPopup && (
         <div className="popup-overlay-create">
@@ -148,7 +190,9 @@ const CreateTransaction = ({ onUserCreated }) => {
             <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
             <h3>Transaction Created</h3>
             <p>Transaction has been added successfully.</p>
-            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>Close</button>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
