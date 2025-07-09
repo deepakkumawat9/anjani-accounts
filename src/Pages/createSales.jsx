@@ -1,19 +1,19 @@
 import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
-import { MdDriveFileRenameOutline, MdProductionQuantityLimits } from "react-icons/md";
+import { MdDriveFileRenameOutline } from "react-icons/md";
 import { GiPriceTag } from "react-icons/gi";
-import { ImSortAmountAsc } from "react-icons/im";
+import { MdProductionQuantityLimits } from "react-icons/md";
 import { BiSolidCalendarEdit } from "react-icons/bi";
 import { CiCircleRemove } from "react-icons/ci";
 
 const CreateSale = ({ onUserCreated }) => {
   const initialState = {
-    productName: "",
+    productId: "",
+    customerId: "",
     quantity: "",
     price: "",
-    totalAmount: "",
-    saleDate: "",
+    createdBy: ""
   };
 
   const [data, setData] = useState(initialState);
@@ -28,8 +28,15 @@ const CreateSale = ({ onUserCreated }) => {
     event.preventDefault();
     try {
       const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=sale",
-        data
+        "http://localhost:3008/account/api/v1/sales/",
+        {
+          ...data,
+          productId: parseInt(data.productId),
+          customerId: parseInt(data.customerId),
+          quantity: parseInt(data.quantity),
+          price: parseFloat(data.price),
+          createdBy: parseInt(data.createdBy)
+        }
       );
       if (response.status === 201 || response.status === 200) {
         setShowPopup(true);
@@ -100,15 +107,31 @@ const CreateSale = ({ onUserCreated }) => {
               }}
             >
               <div>
-                <label>Product Name</label>
+                <label>Product ID</label>
                 <div style={{ position: "relative" }}>
                   <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
                   <input
-                    type="text"
-                    name="productName"
-                    value={data.productName}
+                    type="number"
+                    name="productId"
+                    value={data.productId}
                     onChange={handleChange}
-                    placeholder="Enter product name"
+                    placeholder="Enter product ID"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Customer ID</label>
+                <div style={{ position: "relative" }}>
+                  <BiSolidCalendarEdit style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="customerId"
+                    value={data.customerId}
+                    onChange={handleChange}
+                    placeholder="Enter customer ID"
                     required
                     style={{ paddingLeft: "36px" }}
                   />
@@ -120,7 +143,7 @@ const CreateSale = ({ onUserCreated }) => {
                 <div style={{ position: "relative" }}>
                   <MdProductionQuantityLimits style={{ position: "absolute", top: "10px", left: "10px" }} />
                   <input
-                    type="text"
+                    type="number"
                     name="quantity"
                     value={data.quantity}
                     onChange={handleChange}
@@ -136,7 +159,7 @@ const CreateSale = ({ onUserCreated }) => {
                 <div style={{ position: "relative" }}>
                   <GiPriceTag style={{ position: "absolute", top: "10px", left: "10px" }} />
                   <input
-                    type="text"
+                    type="number"
                     name="price"
                     value={data.price}
                     onChange={handleChange}
@@ -148,30 +171,15 @@ const CreateSale = ({ onUserCreated }) => {
               </div>
 
               <div>
-                <label>Total Amount</label>
+                <label>Created By (User ID)</label>
                 <div style={{ position: "relative" }}>
-                  <ImSortAmountAsc style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
                   <input
-                    type="text"
-                    name="totalAmount"
-                    value={data.totalAmount}
+                    type="number"
+                    name="createdBy"
+                    value={data.createdBy}
                     onChange={handleChange}
-                    placeholder="Enter total amount"
-                    required
-                    style={{ paddingLeft: "36px" }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label>Sale Date</label>
-                <div style={{ position: "relative" }}>
-                  <BiSolidCalendarEdit style={{ position: "absolute", top: "10px", left: "10px" }} />
-                  <input
-                    type="date"
-                    name="saleDate"
-                    value={data.saleDate}
-                    onChange={handleChange}
+                    placeholder="Enter creator user ID"
                     required
                     style={{ paddingLeft: "36px" }}
                   />
@@ -179,18 +187,13 @@ const CreateSale = ({ onUserCreated }) => {
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="popup-submit-btn"
-              style={{ marginTop: "30px" }}
-            >
+            <button type="submit" className="popup-submit-btn" style={{ marginTop: "30px" }}>
               Submit
             </button>
           </form>
         </div>
       </div>
 
-      {/* Success Popup */}
       {showPopup && (
         <div className="popup-overlay-create">
           <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>

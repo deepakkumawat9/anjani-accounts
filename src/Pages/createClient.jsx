@@ -1,7 +1,7 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
+import { createClient } from "../Api/userApi";
 
 const CreateClient = ({ onUserCreated }) => {
   const initialState = {
@@ -26,15 +26,10 @@ const CreateClient = ({ onUserCreated }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=client",
-        data
-      );
-      if (response.status === 201 || response.status === 200) {
-        setShowPopup(true);
-        setData(initialState);
-        onUserCreated?.();
-      }
+      await createClient(data);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
       console.error("Error creating client:", error.message);
     }
@@ -42,10 +37,7 @@ const CreateClient = ({ onUserCreated }) => {
 
   return (
     <>
-      <div
-        className="popup-overlay-create"
-        onClick={() => onUserCreated?.()}
-      >
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
         <div
           className="popup-content-box"
           style={{

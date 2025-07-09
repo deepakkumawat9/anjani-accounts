@@ -1,8 +1,8 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { MdDriveFileRenameOutline, MdEmail, MdPhone } from "react-icons/md";
 import { CiCircleRemove } from "react-icons/ci";
+import { createCustomer } from "../Api/userApi";
 
 const CreateCustometr = ({ onUserCreated }) => {
   const initialState = {
@@ -22,12 +22,10 @@ const CreateCustometr = ({ onUserCreated }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post("http://localhost:3008/account/api/v1/customer", data);
-      if (res.status === 201 || res.status === 200) {
-        setShowPopup(true);
-        setData(initialState);
-        onUserCreated?.();
-      }
+      await createCustomer(data);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (err) {
       console.error("Error creating customer:", err.message);
     }
@@ -35,10 +33,7 @@ const CreateCustometr = ({ onUserCreated }) => {
 
   return (
     <>
-      <div
-        className="popup-overlay-create"
-        onClick={() => onUserCreated?.()}
-      >
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
         <div
           className="popup-content-box"
           style={{

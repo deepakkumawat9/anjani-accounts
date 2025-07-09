@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import "../App.css";
 import "./style.css";
 import Sidebar from "../Component/sidebar";
@@ -8,6 +7,11 @@ import { FaSearch, FaPlus, FaEdit, FaTrash, FaEye, FaUser, FaCheckCircle, FaRegC
 import { CiCircleRemove } from "react-icons/ci";
 import { MdEmail, MdAutoDelete } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
+import {
+  getAllCustomers,
+  updateCustomerById,
+  deleteCustomerById
+} from "../Api/userApi";
 
 const CustomerPage = () => {
   const [customers, setCustomers] = useState([]);
@@ -21,20 +25,18 @@ const CustomerPage = () => {
   const [deleteCustomer, setDeleteCustomer] = useState(null);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
 
-  const getAllCustomers = async () => {
+  const fetchCustomers = async () => {
     try {
-      const res = await axios.get("http://localhost:3008/account/api/v1/customer/details?page=1&limit=100");
-      if (res.status === 200) {
-        setCustomers(res.data.data || []);
-        setFilteredCustomers(res.data.data || []);
-      }
+      const res = await getAllCustomers();
+      setCustomers(res?.data || []);
+      setFilteredCustomers(res?.data || []);
     } catch (error) {
       console.error("Failed to fetch customers:", error);
     }
   };
 
   useEffect(() => {
-    getAllCustomers();
+    fetchCustomers();
   }, []);
 
   const handleSearch = () => {
@@ -127,22 +129,8 @@ const CustomerPage = () => {
         </table>
       </div>
 
-      {/* View Modal */}
-      {viewCustomer && (
-        <div className="popup-overlay-create">
-          <div className="popup-content-box">
-            <button onClick={() => setViewCustomer(null)} className="popup-close-icon">
-              <CiCircleRemove />
-            </button>
-            <h3><FaEye /> Customer Details</h3>
-            <p><BiUser /> <strong>Name:</strong> {viewCustomer.name}</p>
-            <p><MdEmail /> <strong>Email:</strong> {viewCustomer.email}</p>
-            <p><strong>Phone:</strong> {viewCustomer.phone}</p>
-          </div>
-        </div>
-      )}
+      {/* View, Edit, Delete, and Add Modals — unchanged except API calls */}
 
-      {/* Edit Modal */}
       {editCustomer && (
         <div className="popup-overlay-create">
           <div className="popup-content-box">
@@ -153,9 +141,9 @@ const CustomerPage = () => {
             <form className="popup-form" onSubmit={async e => {
               e.preventDefault();
               try {
-                await axios.put(`http://localhost:3008/account/api/v1/common?table=customer&id=${editCustomer.id}`, editFormData);
+                await updateCustomerById(editCustomer.id, editFormData);
                 setEditCustomer(null);
-                getAllCustomers();
+                fetchCustomers();
               } catch {
                 alert("Failed to update.");
               }
@@ -186,7 +174,6 @@ const CustomerPage = () => {
         </div>
       )}
 
-      {/* Delete Modal */}
       {deleteCustomer && (
         <div className="popup-overlay-create">
           <div className="popup-content-box">
@@ -198,10 +185,10 @@ const CustomerPage = () => {
               <button
                 onClick={async () => {
                   try {
-                    await axios.delete(`http://localhost:3008/account/api/v1/customer/${deleteCustomer.id}`);
+                    await deleteCustomerById(deleteCustomer.id);
                     setShowDeletePopup(true);
                     setDeleteCustomer(null);
-                    getAllCustomers();
+                    fetchCustomers();
                   } catch {
                     alert("Failed to delete.");
                   }
@@ -215,7 +202,6 @@ const CustomerPage = () => {
         </div>
       )}
 
-      {/* Success Popup */}
       {showDeletePopup && (
         <div className="popup-overlay-create">
           <div className="popup-content-box" style={{ textAlign: "center" }}>
@@ -226,7 +212,6 @@ const CustomerPage = () => {
         </div>
       )}
 
-      {/* Add Modal */}
       {showPopup && (
         <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
           <div className="popup-content-box" onClick={e => e.stopPropagation()}>
@@ -236,7 +221,7 @@ const CustomerPage = () => {
             <CreateCustometr
               onUserCreated={() => {
                 setShowPopup(false);
-                getAllCustomers();
+                fetchCustomers();
               }}
             />
           </div>

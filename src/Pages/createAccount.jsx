@@ -1,16 +1,16 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
 import { MdDriveFileRenameOutline } from "react-icons/md";
 import { FiType } from "react-icons/fi";
 import { FaScaleBalanced } from "react-icons/fa6";
-
+import { createAccount } from "../Api/userApi";
 const CreateAccount = ({ onUserCreated }) => {
   const initialState = {
     name: "",
     type: "",
-    balence: "",
+    balance: "",
+    user_id: "",
   };
 
   const [data, setData] = useState(initialState);
@@ -24,15 +24,16 @@ const CreateAccount = ({ onUserCreated }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=account",
-        data
-      );
-      if (response.status === 201 || response.status === 200) {
-        setShowPopup(true);
-        setData(initialState);
-        onUserCreated?.();
-      }
+      const payload = {
+        ...data,
+        balance: parseFloat(data.balance),
+        user_id: parseInt(data.user_id),
+      };
+
+      await createAccount(payload);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
       console.error("Error creating account:", error.message);
     }
@@ -40,10 +41,7 @@ const CreateAccount = ({ onUserCreated }) => {
 
   return (
     <>
-      <div
-        className="popup-overlay-create"
-        onClick={() => onUserCreated?.()}
-      >
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
         <div
           className="popup-content-box"
           style={{
@@ -136,15 +134,27 @@ const CreateAccount = ({ onUserCreated }) => {
                 <div style={{ position: "relative" }}>
                   <FaScaleBalanced style={{ position: "absolute", top: "13px", left: "10px" }} />
                   <input
-                    type="text"
-                    name="balence"
-                    value={data.balence}
+                    type="number"
+                    name="balance"
+                    value={data.balance}
                     onChange={handleChange}
                     placeholder="Enter balance"
                     required
                     style={{ paddingLeft: "36px" }}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label>User ID</label>
+                <input
+                  type="number"
+                  name="user_id"
+                  value={data.user_id}
+                  onChange={handleChange}
+                  placeholder="Enter user ID"
+                  required
+                />
               </div>
             </div>
 

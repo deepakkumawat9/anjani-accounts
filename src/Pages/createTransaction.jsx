@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
@@ -7,14 +6,16 @@ import { RiAccountBox2Fill } from "react-icons/ri";
 import { SiTypeform } from "react-icons/si";
 import { TbTransactionBitcoin } from "react-icons/tb";
 import { PiMoney } from "react-icons/pi";
+import { createTransaction } from "../Api/userApi";
 
 const CreateTransaction = ({ onUserCreated }) => {
   const initialState = {
+    user_id: "",
+    account_id: "",
     date: "",
     amount: "",
     type: "",
     transaction_type: "",
-    account_id: "",
   };
 
   const [data, setData] = useState(initialState);
@@ -28,15 +29,17 @@ const CreateTransaction = ({ onUserCreated }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=transaction",
-        data
-      );
-      if (response.status === 201 || response.status === 200) {
-        setShowPopup(true);
-        setData(initialState);
-        onUserCreated?.();
-      }
+      const payload = {
+        ...data,
+        user_id: parseInt(data.user_id),
+        account_id: parseInt(data.account_id),
+        amount: parseFloat(data.amount),
+      };
+
+      await createTransaction(payload);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
       console.error("Error creating transaction:", error.message);
     }
@@ -63,7 +66,6 @@ const CreateTransaction = ({ onUserCreated }) => {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-
           }}
         >
           <h3 style={{ margin: 0 }}>
@@ -99,6 +101,34 @@ const CreateTransaction = ({ onUserCreated }) => {
             }}
           >
             <div>
+              <label>User ID</label>
+              <input
+                type="number"
+                name="user_id"
+                value={data.user_id}
+                placeholder="Enter user ID"
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div>
+              <label>Account ID</label>
+              <div style={{ position: "relative" }}>
+                <RiAccountBox2Fill style={{ position: "absolute", top: "10px", left: "10px" }} />
+                <input
+                  type="number"
+                  name="account_id"
+                  value={data.account_id}
+                  placeholder="Enter account ID"
+                  onChange={handleChange}
+                  required
+                  style={{ paddingLeft: "36px" }}
+                />
+              </div>
+            </div>
+
+            <div>
               <label>Date</label>
               <div style={{ position: "relative" }}>
                 <MdOutlineDateRange style={{ position: "absolute", top: "10px", left: "10px" }} />
@@ -118,7 +148,7 @@ const CreateTransaction = ({ onUserCreated }) => {
               <div style={{ position: "relative" }}>
                 <PiMoney style={{ position: "absolute", top: "10px", left: "10px" }} />
                 <input
-                  type="text"
+                  type="number"
                   name="amount"
                   value={data.amount}
                   placeholder="Enter amount"
@@ -137,7 +167,7 @@ const CreateTransaction = ({ onUserCreated }) => {
                   type="text"
                   name="type"
                   value={data.type}
-                  placeholder="Enter type"
+                  placeholder="credit / debit"
                   onChange={handleChange}
                   required
                   style={{ paddingLeft: "36px" }}
@@ -153,23 +183,7 @@ const CreateTransaction = ({ onUserCreated }) => {
                   type="text"
                   name="transaction_type"
                   value={data.transaction_type}
-                  placeholder="Enter transaction type"
-                  onChange={handleChange}
-                  required
-                  style={{ paddingLeft: "36px" }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label>Account ID</label>
-              <div style={{ position: "relative" }}>
-                <RiAccountBox2Fill style={{ position: "absolute", top: "10px", left: "10px" }} />
-                <input
-                  type="text"
-                  name="account_id"
-                  value={data.account_id}
-                  placeholder="Enter account ID"
+                  placeholder="e.g. Salary Payment"
                   onChange={handleChange}
                   required
                   style={{ paddingLeft: "36px" }}
