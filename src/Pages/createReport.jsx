@@ -1,125 +1,139 @@
-import axios from "axios";
-import { TypeIcon } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { FaRegCheckCircle, FaUser } from "react-icons/fa";
-import { FcCustomerSupport } from "react-icons/fc";
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { createReport } from "../Api/userApi"; // ✅ centralized API
 
-import { MdDataExploration, MdDateRange, MdDriveFileRenameOutline, MdEmail } from "react-icons/md";
-import { RiAiGenerate } from "react-icons/ri";
-import { TbFileDescription} from "react-icons/tb";
-
-const CreateReport = () => {
-  const InisitalState = {
+const CreateReport = ({ onUserCreated }) => {
+  const initialState = {
     type: "",
     start_date: "",
     end_date: "",
     generated_at: "",
     data: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
-    const { name, value } = event.target;
+  const handleChange = (e) => {
+    const { name, value } = e.target;
     setData({
       ...data,
       [name]: value,
     });
   };
 
-  const handelSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=report ",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
-        setShowPopup(true);
-      }
+      await createReport(data);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating report:", error.message);
     }
   };
 
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Report <FcCustomerSupport className="input-icon" />
-      </h2>
- <form className="Main-form" onSubmit={handelSubmit}>
-        <label className="input-lable">Type</label>
-        <div className="input-groups">
-          <TypeIcon className="input-icon" />
-          <input
-            type="text"
-            name="type"
-            value={data.type}
-            onChange={handelChange}
-            required
-          />
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "900px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Report
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+            >
+              <CiCircleRemove />
+            </button>
+          </div>
+
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="popup-form"
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              {[
+                { label: "Type", name: "type", type: "text" },
+                { label: "Start Date", name: "start_date", type: "date" },
+                { label: "End Date", name: "end_date", type: "date" },
+                { label: "Generated At", name: "generated_at", type: "date" },
+                { label: "Data", name: "data", type: "text" },
+              ].map(({ label, name, type }) => (
+                <div key={name}>
+                  <label>{label}</label>
+                  <input
+                    type={type}
+                    name={name}
+                    value={data[name]}
+                    onChange={handleChange}
+                    placeholder={`Enter ${label}`}
+                    required
+                    style={{
+                      padding: "10px",
+                      width: "100%",
+                      borderRadius: "6px",
+                      border: "1px solid #ccc",
+                      marginTop: "5px",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button type="submit" className="popup-submit-btn" style={{ marginTop: "30px" }}>
+              Submit
+            </button>
+          </form>
         </div>
-        <label className="input-lable">Start_Date</label>
-        <div className="input-groups">
-        <MdDateRange className="input-icon" />
-          <input
-            type="date"
-            name="start_date"
-            value={data.start_date}
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">End_Date</label>
-        <div className="input-groups">
-        <MdDateRange className="input-icon" />
-          <input
-            type="date"
-            name="end_date"
-            value={data.end_date}
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Generated_At</label>
-        <div className="input-groups">
-        <RiAiGenerate className="input-icon" />
-          <input
-            type="date"
-            name="generated_at"
-            value={data.generated_at}
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Data</label>
-        <div className="input-groups">
-        <MdDateRange className="input-icon" />
-          <input
-            type="text"
-            name="data"
-            value={data.data}
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <button type="submit" className="Submit-btn">
-          Submit
-        </button>
-      </form>
+      </div>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon" />
-            <h3>Success</h3>
-            <p>Report Created is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Report Created</h3>
+            <p>The report has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

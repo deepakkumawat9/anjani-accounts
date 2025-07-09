@@ -46,3 +46,89 @@ export const createInvoiceItem = (data) =>
         method: "POST",
         data,
     });
+export const createPayment = (data) =>
+    request(`${API_BASE_URL}/payment/`, {
+        method: "POST",
+        data,
+    });
+export const createJournalEntry = (data) =>
+    request(`${API_BASE_URL}/journalEntry/`, {
+        method: "POST",
+        data,
+    });
+
+export const createSale = (data) =>
+    request(`${API_BASE_URL}/sales/`, {
+        method: "POST",
+        data,
+    });
+export const createPurchase = (data) =>
+    request(`${API_BASE_URL}/purchase/`, {
+        method: "POST",
+        data,
+    });
+export const createDirect = (data) =>
+    request(`${API_BASE_URL}/common?table=direct`, {
+        method: "POST",
+        data,
+    });
+export const createIndirect = (data) =>
+    request(`${API_BASE_URL}/common?table=indirect`, {
+        method: "POST",
+        data,
+    });
+
+export const createExpense = (data) =>
+    request(`${API_BASE_URL}/expense/`, {
+        method: "POST",
+        data,
+    });
+
+export const createLedger = (data) =>
+    request(`${API_BASE_URL}/ledger/`, {
+        method: "POST",
+        data,
+    });
+export const createReport = (data) =>
+    request(`${API_BASE_URL}/report/`, {
+        method: "POST",
+        data,
+    });
+
+export const createLiability = (data) =>
+    request(`${API_BASE_URL}/liability/`, {
+        method: "POST",
+        data,
+    });
+
+export const createAsset = (data) =>
+    request(`${API_BASE_URL}/asset/`, {
+        method: "POST",
+        data,
+    });
+export const createBudget = (data) =>
+    request(`${API_BASE_URL}/budget/`, {
+        method: "POST",
+        data,
+    });
+
+export const createVendor = (data) =>
+    request(`${API_BASE_URL}/vendor/`, {
+        method: "POST",
+        data,
+    });
+export const createVoucher = (data) =>
+    request(`${API_BASE_URL}/voucher/`, {
+        method: "POST",
+        data,
+    });
+export const createCompanyProfile = (data) =>
+    request(`${API_BASE_URL}/companyProfile/`, {
+        method: "POST",
+        data,
+    });
+export const createAuditTrail = (data) =>
+    request(`${API_BASE_URL}/auditTrail/`, {
+        method: "POST",
+        data,
+    });

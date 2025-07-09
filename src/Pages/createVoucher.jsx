@@ -1,103 +1,134 @@
-import axios from "axios";
-import { CodeIcon } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { CiDiscount1 } from "react-icons/ci";
-import { FaRegCheckCircle, FaUser } from "react-icons/fa";
-import { FcCustomerSupport } from "react-icons/fc";
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { createVoucher } from "../Api/userApi"; // ✅ centralized API
 
-import { MdDataExploration, MdDriveFileRenameOutline, MdEmail } from "react-icons/md";
-import { TbFileDescription} from "react-icons/tb";
-
-const CreateVoucher = () => {
-  const InisitalState = {
+const CreateVoucher = ({ onUserCreated }) => {
+  const initialState = {
     code: "",
     discount: "",
     expiryDate: "",
-
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=voucher ",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
-        setShowPopup(true);
-      }
+      const payload = {
+        ...data,
+        discount: parseFloat(data.discount),
+      };
+
+      await createVoucher(payload);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating voucher:", error.message);
     }
   };
 
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Report <FcCustomerSupport className="input-icon" />
-      </h2>
- <form className="Main-form" onSubmit={handelSubmit}>
-        <label className="input-lable">Code</label>
-        <div className="input-groups">
-          <CodeIcon className="input-icon" />
-          <input
-            type="text"
-            name="code"
-            value={data.code}
-            onChange={handelChange}
-            required
-          />
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "900px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Voucher
+            </h3>
+            <button onClick={() => onUserCreated?.()} className="popup-close-icon">
+              <CiCircleRemove />
+            </button>
+          </div>
+
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="popup-form"
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              {[
+                { label: "Code", name: "code", type: "text" },
+                { label: "Discount", name: "discount", type: "number" },
+                { label: "Expiry Date", name: "expiryDate", type: "date" },
+              ].map(({ label, name, type }) => (
+                <div key={name}>
+                  <label>{label}</label>
+                  <input
+                    type={type}
+                    name={name}
+                    value={data[name]}
+                    onChange={handleChange}
+                    placeholder={`Enter ${label}`}
+                    required
+                    style={{
+                      padding: "10px",
+                      width: "100%",
+                      borderRadius: "6px",
+                      border: "1px solid #ccc",
+                      marginTop: "5px",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button type="submit" className="popup-submit-btn" style={{ marginTop: "30px" }}>
+              Submit
+            </button>
+          </form>
         </div>
-        <label className="input-lable">Discount</label>
-        <div className="input-groups">
-          <CiDiscount1 className="input-icon" />
-          <input
-            type="text"
-            name="discount"
-            value={data.discount}
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Expiry Date</label>
-        <div className="input-groups">
-        <expiryDate className="input-icon" />
-          <input
-            type="date"
-            name="expiryDate"
-            value={data.expiryDate}
-            onChange={handelChange}
-            required
-          />
-        </div>
- 
-        <button type="submit" className="Submit-btn">
-         Submit
-        </button>
-      </form>
+      </div>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon" />
-            <h3>Success</h3>
-            <p>Voucher Created is successfully.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Voucher Created</h3>
+            <p>The voucher has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

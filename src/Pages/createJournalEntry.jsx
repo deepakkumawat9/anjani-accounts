@@ -1,9 +1,9 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle, FaSortAmountDown } from "react-icons/fa";
 import { MdOutlineDateRange, MdDescription, MdAccountBox } from "react-icons/md";
 import { CiCircleRemove } from "react-icons/ci";
 import { IdCard } from "lucide-react";
+import { createJournalEntry } from "../Api/userApi"; // ✅ centralized API call
 
 const CreateJournalEntry = ({ onUserCreated }) => {
   const initialState = {
@@ -25,15 +25,17 @@ const CreateJournalEntry = ({ onUserCreated }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=journalEntry",
-        data
-      );
-      if (response.status === 201 || response.status === 200) {
-        setShowPopup(true);
-        setData(initialState);
-        onUserCreated?.();
-      }
+      const formattedData = {
+        ...data,
+        debit_account_id: parseInt(data.debit_account_id),
+        credit_account_id: parseInt(data.credit_account_id),
+        amount: parseFloat(data.amount),
+      };
+
+      await createJournalEntry(formattedData); // ✅ uses userApi method
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
       console.error("Error creating journal entry:", error.message);
     }

@@ -3,7 +3,6 @@ import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
 import { createInvoice, createInvoiceItem } from "../Api/userApi";
 
-
 const CreateInvoice = ({ onUserCreated }) => {
   const initialState = {
     customer_id: "",
@@ -67,6 +66,12 @@ const CreateInvoice = ({ onUserCreated }) => {
     });
   };
 
+  const removeItem = (index) => {
+    const updatedItems = [...formData.items];
+    updatedItems.splice(index, 1);
+    setFormData({ ...formData, items: updatedItems });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -76,16 +81,14 @@ const CreateInvoice = ({ onUserCreated }) => {
         invoice_number: parseInt(formData.invoice_number),
         discount: parseFloat(formData.discount || 0),
         shipping_charge: parseFloat(formData.shipping_charge || 0),
-        items: undefined, // ⚠️ remove from main invoice payload
+        items: undefined,
       };
 
-      // 1. Create invoice
       const invoiceRes = await createInvoice(invoicePayload);
       const invoice_id = invoiceRes?.data?.id || invoiceRes?.id;
 
       if (!invoice_id) throw new Error("Invoice ID not returned from API.");
 
-      // 2. Create items
       for (const item of formData.items) {
         await createInvoiceItem({
           invoice_id,
@@ -97,7 +100,6 @@ const CreateInvoice = ({ onUserCreated }) => {
         });
       }
 
-      // 3. Success
       setShowPopup(true);
       setFormData(initialState);
       onUserCreated?.();
@@ -141,17 +143,26 @@ const CreateInvoice = ({ onUserCreated }) => {
               Add New Invoice
             </h3>
             <button
+              type="button"
               onClick={() => onUserCreated?.()}
-              className="popup-close-icon"
               style={{
+                width: "26px",
+                height: "26px",
+                padding: "0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
                 background: "transparent",
-                border: "none",
-                fontSize: "20px",
                 color: "red",
+                border: "1px solid red",
+                borderRadius: "50%",
+                fontSize: "14px",
+                lineHeight: "1",
                 cursor: "pointer",
               }}
+              title="Close Modal"
             >
-              <CiCircleRemove />
+              ×
             </button>
           </div>
 
@@ -180,14 +191,18 @@ const CreateInvoice = ({ onUserCreated }) => {
                         type={
                           key.includes("date")
                             ? "date"
-                            : key.includes("id") || key === "discount" || key === "shipping_charge"
+                            : key.includes("id") ||
+                              key === "discount" ||
+                              key === "shipping_charge"
                               ? "number"
                               : "text"
                         }
                         name={key}
                         value={formData[key]}
                         onChange={handleChange}
-                        required={key !== "payment_date" && key !== "transaction_id"}
+                        required={
+                          key !== "payment_date" && key !== "transaction_id"
+                        }
                       />
                     </div>
                   ))}
@@ -199,27 +214,64 @@ const CreateInvoice = ({ onUserCreated }) => {
                   key={idx}
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "repeat(5, 1fr)",
+                    gridTemplateColumns: "repeat(5, 1fr) 40px",
                     gap: "10px",
                     marginBottom: "15px",
+                    alignItems: "center",
                   }}
+
                 >
-                  {["product_id", "description", "quantity", "unit_price", "tax_percentage"].map(
-                    (field) => (
-                      <input
-                        key={field}
-                        name={field}
-                        placeholder={field.replace(/_/g, " ")}
-                        value={item[field]}
-                        type={field === "description" ? "text" : "number"}
-                        onChange={(e) => handleItemChange(idx, e)}
-                        required
-                      />
-                    )
-                  )}
+                  {["product_id", "description", "quantity", "unit_price", "tax_percentage"].map((field) => (
+                    <input
+                      key={field}
+                      name={field}
+                      placeholder={field.replace(/_/g, " ")}
+                      value={item[field]}
+                      type={field === "description" ? "text" : "number"}
+                      onChange={(e) => handleItemChange(idx, e)}
+                      required
+                    />
+                  ))}
+
+                  {/* Delete Button per row */}
+                  <button
+                    type="button"
+                    onClick={() => removeItem(idx)}
+                    style={{
+                      width: "26px",
+                      height: "26px",
+                      padding: "0",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: "transparent",
+                      color: "red",
+                      border: "1px solid red",
+                      borderRadius: "50%",
+                      fontSize: "14px",
+                      lineHeight: "1",
+                      cursor: "pointer",
+                    }}
+                    title="Remove Item"
+                  >
+                    ×
+                  </button>
                 </div>
               ))}
-              <button type="button" onClick={addItem} style={{ marginBottom: "20px" }}>
+
+              <button
+                type="button"
+                onClick={addItem}
+                style={{
+                  marginBottom: "20px",
+                  background: "#007bff",
+                  color: "white",
+                  padding: "8px 14px",
+                  borderRadius: "6px",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
                 + Add Item
               </button>
 
@@ -234,11 +286,17 @@ const CreateInvoice = ({ onUserCreated }) => {
       {/* Success Popup */}
       {showPopup && (
         <div className="popup-overlay-create">
-          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+          <div
+            className="popup-content-box"
+            style={{ textAlign: "center", maxWidth: "400px" }}
+          >
             <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
             <h3>Invoice Created</h3>
             <p>Invoice and items submitted successfully.</p>
-            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+            <button
+              className="popup-submit-btn"
+              onClick={() => setShowPopup(false)}
+            >
               Close
             </button>
           </div>

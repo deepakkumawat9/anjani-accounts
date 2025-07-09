@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { MdDriveFileRenameOutline } from "react-icons/md";
@@ -6,6 +5,7 @@ import { GiPriceTag } from "react-icons/gi";
 import { MdProductionQuantityLimits } from "react-icons/md";
 import { BiSolidCalendarEdit } from "react-icons/bi";
 import { CiCircleRemove } from "react-icons/ci";
+import { createSale } from "../Api/userApi"; // ✅ Use centralized API
 
 const CreateSale = ({ onUserCreated }) => {
   const initialState = {
@@ -13,7 +13,7 @@ const CreateSale = ({ onUserCreated }) => {
     customerId: "",
     quantity: "",
     price: "",
-    createdBy: ""
+    createdBy: "",
   };
 
   const [data, setData] = useState(initialState);
@@ -27,22 +27,18 @@ const CreateSale = ({ onUserCreated }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/api/v1/sales/",
-        {
-          ...data,
-          productId: parseInt(data.productId),
-          customerId: parseInt(data.customerId),
-          quantity: parseInt(data.quantity),
-          price: parseFloat(data.price),
-          createdBy: parseInt(data.createdBy)
-        }
-      );
-      if (response.status === 201 || response.status === 200) {
-        setShowPopup(true);
-        setData(initialState);
-        onUserCreated?.();
-      }
+      const formattedData = {
+        productId: parseInt(data.productId),
+        customerId: parseInt(data.customerId),
+        quantity: parseInt(data.quantity),
+        price: parseFloat(data.price),
+        createdBy: parseInt(data.createdBy),
+      };
+
+      await createSale(formattedData); // ✅ use centralized method
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
       console.error("Error creating sale:", error.message);
     }
