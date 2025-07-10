@@ -132,3 +132,17 @@ export const createAuditTrail = (data) =>
         method: "POST",
         data,
     });
+// Update a user by id
+export const updateUserById = (id, data) =>
+    request(`${API_BASE_URL}/common?table=user&id=${id}`, {
+        method: "PUT",
+        data,
+    });
+
+// Delete a user by id
+export const deleteUserById = (id) =>
+    request(`${API_BASE_URL}/common?table=user&id=${id}`, {
+        method: "DELETE",
+    });
+export const getAllUsers = (page = 1, limit = 25) =>
+    request(`${API_BASE_URL}/user/details?page=${page}&limit=${limit}`);

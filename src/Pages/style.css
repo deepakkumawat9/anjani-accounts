@@ -1,75 +1,136 @@
-/* ---------------- User Management Page ---------------- */
-
+/* ========== Layout ========== */
 .user-management-container {
     background: #fff;
-    padding: 2rem;
-    margin-left: 280px;
-    /* Sidebar space */
-    margin-right: 2rem;
+    padding: 2.5rem 2.5rem 2rem 2.5rem;
+    margin-left: 260px;
+    /* Match sidebar width */
     margin-top: 2rem;
-    border-radius: 16px;
+    border-radius: 22px;
     max-width: calc(100% - 270px);
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
-    font-family: "Segoe UI", sans-serif;
+    box-shadow: 0 6px 32px rgba(30, 40, 80, 0.07);
+    font-family: 'Segoe UI', 'Roboto', sans-serif;
+    min-height: 100vh;
+    transition: box-shadow 0.15s;
 }
 
+/* ========== Header + Add User ========== */
 .header-section {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 18px;
+}
+
+.header-section h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: 0.2px;
 }
 
 .add-user-btn {
-    background-color: #a9c6f9;
+    background: #2355c4;
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    padding: 11px 38px;
     border: none;
-    padding: 0.6rem 1rem;
-    border-radius: 10px;
-    color: white;
-    font-weight: bold;
+    border-radius: 18px;
+    box-shadow: 0 1px 8px rgba(35, 85, 196, 0.09);
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
+    gap: 12px;
+    transition: background 0.18s;
+    margin-bottom: 21px;
 }
 
+.add-user-btn:hover {
+    background: #164494;
+}
+
+
+.add-user-btn:hover {
+    background: #4188e6;
+}
+
+/* ========== Summary Cards ========== */
 .summary-cards {
     display: flex;
-    gap: 1rem;
-    margin: 1.5rem 0;
+    gap: 1.6rem;
+    margin: 2.2rem 0 2.3rem 0;
 }
 
 .card {
     flex: 1;
-    padding: 1rem;
-    border-radius: 12px;
+    border-radius: 18px;
+    min-height: 180px;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.8rem;
-    background-color: #f3fdfa;
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+    justify-content: center;
+    box-shadow: 0 2px 10px 0 rgba(40, 80, 180, 0.06);
+    font-size: 1.1rem;
+    border: 2px solid #ececec;
+    background: #f8fafd;
+    /* default: offwhite */
+    transition: background 0.15s;
 }
 
-.card .icon {
-    font-size: 24px;
-    color: #4079f4;
+.card.total {
+    background: #214a99;
+    color: #fff;
 }
 
 .card.active {
-    background-color: #eaf2fe;
+    background: #e7f1ff;
+    color: #214a99;
+    border: 2px solid #bcd5ff;
 }
 
 .card.inactive {
-    background-color: #f3fdfa;
+    background: #142547;
+    color: #fff;
 }
 
+.card .icon {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    color: #4786f5;
+    background: none;
+}
+
+.card.total .icon,
+.card.inactive .icon {
+    color: #fff;
+}
+
+.card.active .icon {
+    color: #4786f5;
+}
+
+.card>div {
+    text-align: center;
+    font-size: 1.09rem;
+}
+
+.card strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.3rem;
+}
+
+/* ========== Search Bar ========== */
 .search-bar {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    background-color: #f6f6f6;
-    padding: 0.6rem 1rem;
-    border-radius: 10px;
-    margin-bottom: 1rem;
+    gap: 1rem;
+    background: #f3f5fa;
+    padding: 6px 1.3rem;
+    border-radius: 14px;
+    margin-bottom: 1.3rem;
+    box-shadow: 0 1px 4px rgba(99, 140, 255, 0.07);
+    width: 100%;
+    max-width: 520px;
 }
 
 .search-bar input {
@@ -77,87 +138,101 @@
     border: none;
     background: transparent;
     outline: none;
+    font-size: 1rem;
+    color: #222b3a;
+    margin-left: 9px;
 }
 
+.search-btn {
+    background: #61c121;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 25px;
+    margin-left: 14px;
+    transition: background 0.2s;
+}
+
+.search-btn:hover {
+    background: #398010;
+}
+
+/* ========== Table ========== */
 .user-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    border-radius: 12px;
+    margin-top: 0.6rem;
+    box-shadow: 0 1px 7px rgba(30, 40, 80, 0.06);
+    border-radius: 16px;
     overflow: hidden;
+    background: #fff;
 }
 
 .user-table th,
 .user-table td {
-    padding: 1rem;
+    padding: 1.1rem 0.9rem;
     text-align: left;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #f2f4f8;
     background: #fff;
+    font-size: 1rem;
 }
 
-.user-table th:first-child {
-    border-top-left-radius: 12px;
-}
-
-.user-table th:last-child {
-    border-top-right-radius: 12px;
-}
-
-.user-table tr:last-child td:first-child {
-    border-bottom-left-radius: 12px;
-}
-
-.user-table tr:last-child td:last-child {
-    border-bottom-right-radius: 12px;
-}
-
-.status {
-    padding: 0.4rem 0.8rem;
-    border-radius: 10px;
-    font-size: 0.85rem;
+.user-table th {
     font-weight: 600;
+    color: #23304a;
+    background: #ffffff;
 }
 
-.status.active {
-    background-color: #dcfce7;
-    color: #15803d;
+.user-table td {
+    color: #29313a;
 }
 
-.status.inactive {
-    background-color: #e5e7eb;
-    color: #374151;
+.user-table th:first-child,
+.user-table td:first-child {
+    text-align: center;
+}
+
+.user-table td.actions {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    justify-content: center;
 }
 
 .actions .icon {
+    font-size: 1.18rem;
     cursor: pointer;
-    margin-right: 0.8rem;
-    color: #555;
+    color: #646e85;
+    transition: color 0.15s;
 }
 
 .actions .icon:hover {
-    color: #000;
+    color: #0d2251;
 }
 
-/* ---------------- Reusable Popup Modal Styles ---------------- */
-
+/* ========== Modal/Popup Styles ========== */
 .popup-overlay-create {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(30, 40, 80, 0.18);
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 9999;
+    z-index: 11111;
 }
 
 .popup-content-box {
-    background-color: #fff;
-    padding: 30px;
-    border-radius: 8px;
-    max-width: 500px;
+    background: #fff;
+    padding: 36px 38px;
+    border-radius: 13px;
+    box-shadow: 0 6px 32px rgba(40, 80, 160, 0.11);
+    min-width: 360px;
+    max-width: 420px;
     width: 100%;
     position: relative;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
 .popup-close-icon {
@@ -166,104 +241,59 @@
     right: 10px;
     background: transparent;
     border: none;
-    font-size: 24px;
-    color: red;
+    font-size: 28px;
+    color: #d81b60;
     cursor: pointer;
 }
 
-/* ---------------- Input Group with Icon Inside ---------------- */
-
-.popup-form {
-    display: flex;
-    flex-direction: column;
-}
-
 .popup-form label {
-    font-weight: 500;
-    margin-top: 10px;
-    margin-bottom: 6px;
-    font-size: 14px;
-    color: #333;
-}
-
-
-.popup-form {
-    display: flex;
-    flex-direction: column;
-}
-
-.popup-form label {
-    font-weight: 500;
-    margin-top: 10px;
-    margin-bottom: 6px;
-    font-size: 14px;
-    color: #333;
+    margin-bottom: 7px;
+    font-size: 0.98rem;
+    color: #3b4362;
+    font-weight: 600;
 }
 
 .popup-form input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid black;
-    border-radius: 6px;
-    font-size: 14px;
-    background-color: #fff;
-    color: #000;
-    outline: none;
-    margin-bottom: 8px;
-    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid #b7bdca;
+    font-size: 0.99rem;
+    background: #f8fafc;
+    color: #212735;
+    margin-bottom: 17px;
 }
 
 .popup-submit-btn {
-    margin-top: 20px;
+    margin-top: 10px;
     width: 100%;
     padding: 12px;
-    background: #007bff;
+    background: #4188e6;
     color: #fff;
     border: none;
-    border-radius: 6px;
+    border-radius: 7px;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 1.04rem;
     cursor: pointer;
+    transition: background 0.18s;
+}
+
+.popup-submit-btn:hover {
+    background: #254883;
 }
 
 .modal-btn-row {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.cancel-btn,
-.delete-confirm {
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
+    gap: 14px;
+    margin-top: 17px;
 }
 
 .cancel-btn {
-    background-color: #ccc;
-    color: #333;
+    background: #e7eaf3;
+    color: #232b3a;
 }
 
 .delete-confirm {
-    background-color: #dc3545;
+    background: #df3c45;
     color: #fff;
-}
-
-
-/* ---------------- Submit Button ---------------- */
-
-.popup-submit-btn {
-    margin-top: 20px;
-    width: 100%;
-    padding: 12px;
-    background: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
 }

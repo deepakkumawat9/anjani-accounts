@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
-import { createAuditTrail } from "../Api/userApi"; // ✅ centralized API
+import { createAuditTrail } from "../Api/userApi";
 
 const CreateAuditTrail = ({ onUserCreated }) => {
   const initialState = {
