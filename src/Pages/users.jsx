@@ -14,6 +14,7 @@ import {
   updateUserById,
   deleteUserById,
 } from "../Api/userApi";
+import Navbar from "../Component/navbar";
 
 const LIMIT_OPTIONS = [10, 25, 50];
 
@@ -79,6 +80,7 @@ const UserPage = () => {
 
   return (
     <>
+      <Navbar />
       <Sidebar />
       <div className="user-management-container">
         {/* Top Summary Cards */}
@@ -100,13 +102,11 @@ const UserPage = () => {
             <div><div>Inactive</div><strong>{inactive}</strong></div>
           </div>
         </div>
-
-        {/* Add + Search + Limit */}
-        <div style={{ display: "flex", alignItems: "center", marginBottom: "1.5rem", gap: 16 }}>
-          <button className="add-user-btn" style={{ minWidth: 120 }} onClick={() => setShowPopup(true)}>
+        <div className="user-topbar-row">
+          <button className="add-user-btn" onClick={() => setShowPopup(true)}>
             <FaPlus /> Add User
           </button>
-          <div className="search-bar" style={{ flex: 1 }}>
+          <div className="user-search-box">
             <FaSearch />
             <input
               type="text"
@@ -114,13 +114,10 @@ const UserPage = () => {
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
-            <button className="search-btn" onClick={() => { }}>Search</button>
+
           </div>
           <select
-            style={{
-              borderRadius: 10, border: "1px solid #e0e0e0", padding: "13px 14px",
-              background: "#f6f6f6", color: "#333", fontWeight: 600, marginBottom: "20px"
-            }}
+            className="user-limit-select"
             value={limit}
             onChange={e => { setLimit(Number(e.target.value)); setCurrentPage(1); }}>
             {LIMIT_OPTIONS.map(l => (
@@ -203,15 +200,53 @@ const UserPage = () => {
       }
 
       {/* Edit Modal */}
-      {
-        editUser && (
-          <div className="popup-overlay-create">
-            <div className="popup-content-box">
-              <button onClick={() => setEditUser(null)} className="popup-close-icon">
+      {editUser && (
+        <div className="popup-overlay-create">
+          <div
+            className="popup-content-box"
+            style={{
+              backgroundColor: "#f3f3f3",
+              padding: "0",
+              maxWidth: "600px",
+              width: "100%",
+              borderRadius: "10px",
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                background: "#fff",
+                padding: "15px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <h3 style={{ margin: 0 }}>
+                <FaEdit style={{ marginRight: "8px" }} />
+                Edit User
+              </h3>
+              <button
+                onClick={() => setEditUser(null)}
+                className="popup-close-icon"
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  fontSize: "20px",
+                  color: "red",
+                  cursor: "pointer",
+                }}
+              >
                 <CiCircleRemove />
               </button>
-              <h3><FaEdit /> Edit User</h3>
-              <form className="popup-form" onSubmit={async e => {
+            </div>
+
+            {/* Form */}
+            <form
+              className="popup-form"
+              onSubmit={async e => {
                 e.preventDefault();
                 try {
                   await updateUserById(editUser.id, editFormData);
@@ -220,31 +255,35 @@ const UserPage = () => {
                 } catch {
                   alert("Failed to update.");
                 }
-              }}>
-                <label>Email</label>
-                <div style={{ position: "relative", marginBottom: "15px" }}>
-                  <input
-                    type="email"
-                    value={editFormData.email}
-                    onChange={e => setEditFormData({ ...editFormData, email: e.target.value })}
-                    required
-                  />
-                </div>
-                <label>Username</label>
-                <div style={{ position: "relative" }}>
-                  <input
-                    type="text"
-                    value={editFormData.username}
-                    onChange={e => setEditFormData({ ...editFormData, username: e.target.value })}
-                    required
-                  />
-                </div>
-                <button type="submit" className="popup-submit-btn">Save Changes</button>
-              </form>
-            </div>
+              }}
+              style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+            >
+              <label>Email</label>
+              <input
+                type="email"
+                value={editFormData.email}
+                onChange={e => setEditFormData({ ...editFormData, email: e.target.value })}
+                required
+                style={{ marginBottom: "15px" }}
+              />
+
+              <label>Username</label>
+              <input
+                type="text"
+                value={editFormData.username}
+                onChange={e => setEditFormData({ ...editFormData, username: e.target.value })}
+                required
+                style={{ marginBottom: "15px" }}
+              />
+
+              <button type="submit" className="popup-submit-btn" style={{ marginTop: "20px" }}>
+                Save Changes
+              </button>
+            </form>
           </div>
-        )
-      }
+        </div>
+      )}
+
 
       {/* Delete Modal */}
       {

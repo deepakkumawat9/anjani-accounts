@@ -1,21 +1,28 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import "../App.css";
+import "./style.css";
 import Sidebar from "../Component/sidebar";
-import "bootstrap/dist/css/bootstrap.min.css";
-import { Container, Row, Col, Card } from "react-bootstrap";
-import { FaCalendarWeek, FaPlusCircle, FaSearch } from "react-icons/fa";
+import Navbar from "../Component/navbar";
 import CreateSale from "./createSales";
-import { IoCellularSharp } from "react-icons/io5";
-import { FaUserGroup } from "react-icons/fa6";
+import {
+  FaSearch, FaPlus, FaEdit, FaTrash, FaEye, FaUser, FaCheckCircle, FaRegCheckCircle,
+} from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
-import { Link } from "react-router-dom";
-import { FaRegCheckCircle } from "react-icons/fa";
+import {
+  getAllSales,
+  updateSaleById,
+  deleteSaleById,
+} from "../Api/userApi";
+
+const LIMIT_OPTIONS = [10, 25, 50];
 
 const SalesPage = () => {
-  const [alldata, setAlldata] = useState([]);
-  const [findData, setFindData] = useState([]);
-  const [searchData, setSearchData] = useState("");
+  const [sales, setSales] = useState([]);
+  const [filteredSales, setFilteredSales] = useState([]);
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT_OPTIONS[0]);
+
   const [showPopup, setShowPopup] = useState(false);
   const [viewSale, setViewSale] = useState(null);
   const [editSale, setEditSale] = useState(null);
@@ -29,264 +36,294 @@ const SalesPage = () => {
   const [deleteSale, setDeleteSale] = useState(null);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
 
-  const services = [
-    {
-      title: "Net Revenue",
-      icon: <IoCellularSharp className="text-success" size={30} />,
-    },
-    {
-      title: "Weekly sales",
-      icon: <FaCalendarWeek className="text-success" size={30} />,
-    },
-    {
-      title: "Total Visitors",
-      icon: <FaUserGroup className="text-success" size={30} />,
-    },
-  ];
-
-  const getAlluser = async () => {
+  // Fetch all sales
+  const fetchSales = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3008/account/API/V1/common/details?table=sale"
-      );
-      if (response.status === 200) {
-        setAlldata(response?.data?.data);
-        setFindData(response.data.data);
-      }
+      const res = await getAllSales();
+      setSales(res?.data || []);
+      setFilteredSales(res?.data || []);
     } catch (error) {
-      console.log(error.message);
+      setSales([]);
+      setFilteredSales([]);
+      console.error("Failed to fetch sales:", error);
     }
   };
 
-  useEffect(() => {
-    getAlluser();
-  }, []);
+  useEffect(() => { fetchSales(); }, []);
 
-  const handleSearch = () => {
-    const filtered = alldata.filter(user =>
-      String(user.productName).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.Quantity).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.totalAmount).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.saleDate).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.price).toLowerCase().includes(searchData.toLowerCase())
+  useEffect(() => {
+    if (search.trim() === "") setFilteredSales(sales);
+    else setFilteredSales(
+      sales.filter(sale =>
+        (sale.productName && sale.productName.toLowerCase().includes(search.toLowerCase())) ||
+        (sale.quantity && String(sale.quantity).toLowerCase().includes(search.toLowerCase())) ||
+        (sale.price && String(sale.price).toLowerCase().includes(search.toLowerCase())) ||
+        (sale.totalAmount && String(sale.totalAmount).toLowerCase().includes(search.toLowerCase())) ||
+        (sale.saleDate && String(sale.saleDate).toLowerCase().includes(search.toLowerCase()))
+      )
     );
-    setFindData(filtered);
-  };
+    setCurrentPage(1);
+  }, [search, sales]);
+
+  // Pagination logic
+  const total = filteredSales.length;
+  const totalPages = Math.ceil(total / limit) || 1;
+  const paginatedSales = filteredSales.slice((currentPage - 1) * limit, currentPage * limit);
+
+  // Dummy summary values
+  const recent = sales.slice(-12).length;
+  const archived = 0;
 
   return (
     <>
-      <div className="sales-create">
-        <FaPlusCircle className="icon-sales" />
-        <button className="create-user-btn" onClick={() => setShowPopup(true)}>
-          Add New Sales
-        </button>
-      </div>
+      <Navbar />
       <Sidebar />
-      <div className="sales-card-cont">
-        <Container>
-          <Row className="mt-4">
-            {services.map((service, index) => (
-              <Col md={4} className="mb-4" key={index}>
-                <Card className="p-3 shadow-sm">
-                  <Card.Body>
-                    <h1>{service.icon}</h1>
-                    <Card.Title
-                      style={{ marginLeft: "29%", marginTop: "-24%" }}
-                    >
-                      {service.title}
-                    </Card.Title>
-                    <h2 className="card-h2">$ 30400</h2>
-                    <p style={{ textDecoration: "lighter", marginLeft: "6%" }}>
-                      Increase 12% vs last mounth
-                    </p>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </div>
-      <div
-        style={{ marginLeft: "0.5%", marginTop: "6%" }}
-        className="dashboard-table-container"
-      >
-        {/* Search Bar Section */}
-        <div className="search-container">
-          <div className="search-div">
-            <FaSearch className="search-icon" />
+      <div className="user-management-container">
+        <div className="header-section">
+          <h2>Sales Management</h2>
+        </div>
+
+        {/* Summary Cards */}
+        <div className="summary-cards">
+          <div className="card total">
+            <FaUser className="icon" />
+            <div><div>Total</div><strong>{sales.length}</strong></div>
+          </div>
+          <div className="card active">
+            <FaCheckCircle className="icon" />
+            <div><div>Recent</div><strong>{recent}</strong></div>
+          </div>
+          <div className="card inactive">
+            <FaUser className="icon" />
+            <div><div>Archived</div><strong>{archived}</strong></div>
+          </div>
+        </div>
+
+        {/* Topbar Row: Add + Search + Limit */}
+        <div className="user-topbar-row">
+          <button className="add-user-btn" onClick={() => setShowPopup(true)}>
+            <FaPlus /> Add Sales
+          </button>
+          <div className="user-search-box">
+            <FaSearch />
             <input
-              className="search-input"
               type="text"
-              placeholder="Search..."
-              value={searchData}
-              onChange={(e) => setSearchData(e.target.value)}
+              placeholder="Search by product, quantity, price, date..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
             />
           </div>
-          <button onClick={handleSearch} className="search-btn">
-            Search
-          </button>
+          <select
+            className="user-limit-select"
+            value={limit}
+            onChange={e => { setLimit(Number(e.target.value)); setCurrentPage(1); }}>
+            {LIMIT_OPTIONS.map(l => (
+              <option value={l} key={l}>Show {l}</option>
+            ))}
+          </select>
         </div>
 
-        <div className="user-table-container">
-          <h1 className="header"></h1>
-          <div className="table-wrapper">
-            <table className="user-table">
-              <thead>
+        {/* Table */}
+        <div className="table-wrapper" style={{ background: "#f9fbfd", borderRadius: 12, boxShadow: "0 1px 10px #e9eefa" }}>
+          <table className="user-table">
+            <thead>
+              <tr style={{ background: "#fff" }}>
+                <th>S.No</th>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total Amount</th>
+                <th>Sale Date</th>
+                <th style={{ textAlign: "center" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginatedSales && paginatedSales.length > 0 ? (
+                paginatedSales.map((sale, idx) => (
+                  <tr key={sale.id}>
+                    <td>{(currentPage - 1) * limit + idx + 1}</td>
+                    <td>{sale.productName}</td>
+                    <td>{sale.quantity}</td>
+                    <td>{sale.price}</td>
+                    <td>{sale.totalAmount}</td>
+                    <td>{sale.saleDate}</td>
+                    <td className="actions" style={{ textAlign: "center" }}>
+                      <FaEye onClick={() => setViewSale(sale)} className="icon" />
+                      <FaEdit onClick={() => {
+                        setEditSale(sale);
+                        setEditFormData({
+                          productName: sale.productName,
+                          quantity: sale.quantity,
+                          price: sale.price,
+                          totalAmount: sale.totalAmount,
+                          saleDate: sale.saleDate,
+                        });
+                      }} className="icon" />
+                      <FaTrash onClick={() => setDeleteSale(sale)} className="icon" />
+                    </td>
+                  </tr>
+                ))
+              ) : (
                 <tr>
-                  <th>S.No</th>
-                  <th>ProductName</th>
-                  <th>Quantity</th>
-                  <th>Price</th>
-                  <th>TotalAmount</th>
-                  <th>SaleDate</th>
-                  <th>Action</th>
+                  <td colSpan="7" style={{ textAlign: "center", color: "red" }}>
+                    No sales found
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {findData?.map((value, i) => (
-                  <tr key={i}>
-                    <td>{i + 1}</td>
-                    <td>{value.productName}</td>
-                    <td>{value.quantity}</td>
-                    <td>{value.price}</td>
-                    <td>{value.totalAmount}</td>
-                    <td>{value.saleDate}</td>
-                    <td className="icon-buttons">
-                      <button className="edit-icon" onClick={() => {
-                        setEditSale(value);
-                        setEditFormData({ ...value });
-                      }}>
-                        <i className="fa-solid fa-edit"></i>
-                      </button>
-                      <button className="view-icon" onClick={() => setViewSale(value)}>
-                        <i className="fa-solid fa-eye"></i>
-                      </button>
-                      <button className="delete-icon" onClick={() => setDeleteSale(value)}>
-                        <i className="fa-solid fa-trash"></i>
-                      </button>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-                    </td>
-                  </tr>
-                ))}
-                {findData.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan="4"
-                      style={{ textAlign: "center", color: "red" }}
-                    >
-                      No results found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            {viewSale && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setViewSale(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Sale Details</h3>
-                  <p><strong>Product:</strong> {viewSale.productName}</p>
-                  <p><strong>Quantity:</strong> {viewSale.quantity}</p>
-                  <p><strong>Price:</strong> {viewSale.price}</p>
-                  <p><strong>Total:</strong> {viewSale.totalAmount}</p>
-                  <p><strong>Date:</strong> {viewSale.saleDate}</p>
-                </div>
-              </div>
-            )}
-            {editSale && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setEditSale(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Edit Sale</h3>
-                  <form onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      await axios.put(`http://localhost:3008/account/API/V1/common?table=sale&id=${editSale.id}`, editFormData);
-                      await getAlluser();
-                      setEditSale(null);
-                    } catch {
-                      alert("Failed to update sale");
-                    }
-                  }}>
-                    {Object.keys(editFormData).map((key) => (
-                      <div key={key}>
-                        <label>{key.replace(/([A-Z])/g, " $1").toUpperCase()}</label>
-                        <input
-                          type={key.toLowerCase().includes("date") ? "date" : "text"}
-                          value={editFormData[key]}
-                          onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })}
-                          required
-                        />
-                      </div>
-                    ))}
-                    <button type="submit">Save Changes</button>
-                  </form>
-                </div>
-              </div>
-            )}
-            {deleteSale && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setDeleteSale(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3>Confirm Delete</h3>
-                  <p>Are you sure you want to delete <strong>{deleteSale.productName}</strong>?</p>
-                  <button onClick={() => setDeleteSale(null)}>Cancel</button>
-                  <button onClick={async () => {
-                    try {
-                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=sale&id=${deleteSale.id}`);
-                      await getAlluser();
-                      setDeleteSale(null);
-                      setShowDeletePopup(true);
-                    } catch {
-                      alert("Failed to delete sale");
-                    }
-                  }}>
-                    Yes, Delete
-                  </button>
-                </div>
-              </div>
-            )}
-            {showDeletePopup && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create" style={{ textAlign: "center" }}>
-                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
-                  <h3>Successfully Deleted</h3>
-                  <p>Sale has been deleted.</p>
-                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
-                </div>
-              </div>
-            )}
-            {showPopup && (
-              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
-                <div
-                  className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()} // Prevent closing on content click
-                >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
-                    <CiCircleRemove />
-                  </button>
-                  <CreateSale
-                    onUserCreated={() => {
-                      setShowPopup(false);
-                      getAlluser(); // Refresh list
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
-          </div>
+        {/* Pagination Controls */}
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 20, alignItems: "center", gap: 10 }}>
+          <button
+            onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+            disabled={currentPage === 1}
+            style={{ padding: "7px 18px", borderRadius: 8, border: "none", background: "#eaf2fe", fontWeight: 600, color: "#3b82f6", cursor: currentPage === 1 ? "not-allowed" : "pointer" }}
+          >Prev</button>
+          <span style={{ fontWeight: 500, fontSize: 15 }}>
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+            disabled={currentPage === totalPages || totalPages === 0}
+            style={{ padding: "7px 18px", borderRadius: 8, border: "none", background: "#eaf2fe", fontWeight: 600, color: "#3b82f6", cursor: (currentPage === totalPages || totalPages === 0) ? "not-allowed" : "pointer" }}
+          >Next</button>
         </div>
       </div>
+
+      {/* View Modal */}
+      {viewSale && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setViewSale(null)} className="popup-close-icon">
+              <CiCircleRemove />
+            </button>
+            <h3><FaEye /> Sale Details</h3>
+            <p><strong>Product:</strong> {viewSale.productName}</p>
+            <p><strong>Quantity:</strong> {viewSale.quantity}</p>
+            <p><strong>Price:</strong> {viewSale.price}</p>
+            <p><strong>Total Amount:</strong> {viewSale.totalAmount}</p>
+            <p><strong>Sale Date:</strong> {viewSale.saleDate}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editSale && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setEditSale(null)} className="popup-close-icon">
+              <CiCircleRemove />
+            </button>
+            <h3><FaEdit /> Edit Sale</h3>
+            <form className="popup-form" onSubmit={async e => {
+              e.preventDefault();
+              try {
+                await updateSaleById(editSale.id, editFormData);
+                setEditSale(null);
+                fetchSales();
+              } catch {
+                alert("Failed to update sale.");
+              }
+            }}>
+              <label>Product Name</label>
+              <input
+                type="text"
+                value={editFormData.productName}
+                onChange={e => setEditFormData({ ...editFormData, productName: e.target.value })}
+                required
+              />
+              <label>Quantity</label>
+              <input
+                type="number"
+                value={editFormData.quantity}
+                onChange={e => setEditFormData({ ...editFormData, quantity: e.target.value })}
+                required
+              />
+              <label>Price</label>
+              <input
+                type="number"
+                value={editFormData.price}
+                onChange={e => setEditFormData({ ...editFormData, price: e.target.value })}
+                required
+              />
+              <label>Total Amount</label>
+              <input
+                type="number"
+                value={editFormData.totalAmount}
+                onChange={e => setEditFormData({ ...editFormData, totalAmount: e.target.value })}
+                required
+              />
+              <label>Sale Date</label>
+              <input
+                type="date"
+                value={editFormData.saleDate}
+                onChange={e => setEditFormData({ ...editFormData, saleDate: e.target.value })}
+                required
+              />
+              <button type="submit" className="popup-submit-btn">Save Changes</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteSale && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setDeleteSale(null)} className="popup-close-icon">✖</button>
+            <h3><FaTrash /> Confirm Delete</h3>
+            <p>Are you sure you want to delete <strong>{deleteSale.productName}</strong>?</p>
+            <div className="modal-btn-row">
+              <button onClick={() => setDeleteSale(null)} className="cancel-btn">Cancel</button>
+              <button
+                onClick={async () => {
+                  try {
+                    await deleteSaleById(deleteSale.id);
+                    setShowDeletePopup(true);
+                    setDeleteSale(null);
+                    fetchSales();
+                  } catch {
+                    alert("Failed to delete sale.");
+                  }
+                }}
+                className="delete-confirm"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Success Popup */}
+      {showDeletePopup && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Successfully Deleted</h3>
+            <button className="popup-submit-btn" onClick={() => setShowDeletePopup(false)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {/* Add Sale Modal */}
+      {showPopup && (
+        <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
+          <div className="popup-content-box" onClick={e => e.stopPropagation()}>
+            <button className="popup-close-icon" onClick={() => setShowPopup(false)}>
+              <CiCircleRemove />
+            </button>
+            <CreateSale
+              onUserCreated={() => {
+                setShowPopup(false);
+                fetchSales();
+              }}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 };

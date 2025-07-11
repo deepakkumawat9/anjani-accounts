@@ -146,3 +146,79 @@ export const deleteUserById = (id) =>
     });
 export const getAllUsers = (page = 1, limit = 25) =>
     request(`${API_BASE_URL}/user/details?page=${page}&limit=${limit}`);
+
+
+// Client
+export const getAllClients = (page = 1, limit = 100) =>
+    request(`${API_BASE_URL}/client/details?page=${page}&limit=${limit}`);
+
+export const updateClientById = (id, data) =>
+    request(`${API_BASE_URL}/client/${id}`, {
+        method: "PUT",
+        data,
+    });
+
+export const deleteClientById = id =>
+    request(`${API_BASE_URL}/client/${id}`, {
+        method: "DELETE",
+    });
+export const getAllAccounts = () =>
+    request(`${API_BASE_URL}/account/details?limit=100`);
+
+export const updateAccountById = (id, data) =>
+    request(`${API_BASE_URL}/account/${id}`, { method: "PUT", data });
+
+export const deleteAccountById = (id) =>
+    request(`${API_BASE_URL}/account/${id}`, { method: "DELETE" });
+
+
+// transaction
+export const getAllTransactions = () =>
+    request(`${API_BASE_URL}/transaction/details?limit=100`);
+
+export const updateTransactionById = (id, data) =>
+    request(`${API_BASE_URL}/transaction/${id}`, { method: "PUT", data });
+
+export const deleteTransactionById = id =>
+    request(`${API_BASE_URL}/transaction/${id}`, { method: "DELETE" });
+
+// Invoice
+export const getAllInvoices = () =>
+    request(`${API_BASE_URL}/invoice/details?limit=100`);
+
+export const updateInvoiceById = (id, data) =>
+    request(`${API_BASE_URL}/invoice/${id}`, { method: "PUT", data });
+
+export const deleteInvoiceById = id =>
+    request(`${API_BASE_URL}/invoice/${id}`, { method: "DELETE" });
+
+// Payment
+export const getAllPayments = () =>
+    request(`${API_BASE_URL}/payment/details?limit=100`);
+
+export const updatePaymentById = (id, data) =>
+    request(`${API_BASE_URL}/payment/${id}`, { method: "PUT", data });
+
+export const deletePaymentById = id =>
+    request(`${API_BASE_URL}/payment/${id}`, { method: "DELETE" });
+
+// journalEntry
+export const getAllJournalEntries = () =>
+    request(`${API_BASE_URL}/journalEntry/details?limit=100`);
+
+export const updateJournalEntryById = (id, data) =>
+    request(`${API_BASE_URL}/journalEntry/${id}`, { method: "PUT", data });
+
+export const deleteJournalEntryById = id =>
+    request(`${API_BASE_URL}/journalEntry/${id}`, { method: "DELETE" });
+
+// sales
+
+export const getAllSales = () =>
+    request(`${API_BASE_URL}/sale/details?limit=100`);
+
+export const updateSaleById = (id, data) =>
+    request(`${API_BASE_URL}/sale/${id}`, { method: "PUT", data });
+
+export const deleteSaleById = (id) =>
+    request(`${API_BASE_URL}/sale/${id}`, { method: "DELETE" });
