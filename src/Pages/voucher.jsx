@@ -15,6 +15,15 @@ const VoucherPage = () => {
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewVoucher, setViewVoucher] = useState(null);
+  const [editVoucher, setEditVoucher] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    code: "",
+    discount: "",
+    expiryDate: ""
+  });
+  const [deleteVoucher, setDeleteVoucher] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -134,24 +143,19 @@ const VoucherPage = () => {
                     <td>{value.discount}</td>
                     <td>{value.expiryDate}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/voucherEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditVoucher(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/voucherView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewVoucher(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/voucherDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteVoucher(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -166,22 +170,84 @@ const VoucherPage = () => {
                   </tr>
                 )}
               </tbody>
-            </table>
+            </table>{editVoucher && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditVoucher(null)}>✖</button>
+                  <h3 style={{ textAlign: "center" }}>Edit Voucher</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=voucher&id=${editVoucher.id}`,
+                        editFormData
+                      );
+                      await getAlluser();
+                      setEditVoucher(null);
+                    } catch {
+                      alert("Failed to update voucher");
+                    }
+                  }}>
+                    {["code", "discount", "expiryDate"].map((field) => (
+                      <div key={field}>
+                        <label>{field.toUpperCase()}</label>
+                        <input
+                          type={field === "expiryDate" ? "date" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewVoucher && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewVoucher(null)}>✖</button>
+                  <h3 style={{ textAlign: "center" }}>Voucher Details</h3>
+                  <p><strong>Code:</strong> {viewVoucher.code}</p>
+                  <p><strong>Discount:</strong> {viewVoucher.discount}</p>
+                  <p><strong>Expiry Date:</strong> {viewVoucher.expiryDate}</p>
+                </div>
+              </div>
+            )}
+            {deleteVoucher && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteVoucher(null)}>✖</button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete voucher <strong>{deleteVoucher.code}</strong>?</p>
+                  <button onClick={() => setDeleteVoucher(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=voucher&id=${deleteVoucher.id}`);
+                      await getAlluser();
+                      setDeleteVoucher(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete voucher");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <h3 style={{ color: "green" }}>Successfully Deleted</h3>
+                  <p>Voucher has been removed.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
-                <div
-                  className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
-                    ✖
-                  </button>
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
+                <div className="popup-content-create" onClick={(e) => e.stopPropagation()}>
+                  <button className="popup-close-create" onClick={() => setShowPopup(false)}>✖</button>
                   <CreateVoucher
                     onUserCreated={() => {
                       setShowPopup(false);
@@ -191,6 +257,7 @@ const VoucherPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

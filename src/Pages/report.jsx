@@ -10,12 +10,24 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import { Link } from "react-router-dom";
 import CreateReport from "./createReport";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const ReportPage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewReport, setViewReport] = useState(null);
+  const [editReport, setEditReport] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    type: "",
+    start_date: "",
+    end_date: "",
+    generated_at: "",
+    data: ""
+  });
+  const [deleteReport, setDeleteReport] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -49,17 +61,17 @@ const ReportPage = () => {
   useEffect(() => {
     getAlluser();
   }, []);
-  
+
   const handleSearch = () => {
-    const filtered = alldata.filter(user => 
-      String(user.type).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.start_date).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.end_date).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.generated_at).toLowerCase().includes(searchData.toLowerCase()) || 
-      String(user.data).toLowerCase().includes(searchData.toLowerCase()) 
+    const filtered = alldata.filter(user =>
+      String(user.type).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.start_date).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.end_date).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.generated_at).toLowerCase().includes(searchData.toLowerCase()) ||
+      String(user.data).toLowerCase().includes(searchData.toLowerCase())
     );
     setFindData(filtered);
-  };  
+  };
 
   return (
     <>
@@ -140,24 +152,19 @@ const ReportPage = () => {
                     <td>{value.generated_at}</td>
                     <td>{value.data}</td>
                     <td className="icon-buttons">
-                      <Link
-                        to={`/reportEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditReport(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/reportView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewReport(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/reportDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteReport(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
+
                     </td>
                   </tr>
                 ))}
@@ -173,19 +180,96 @@ const ReportPage = () => {
                 )}
               </tbody>
             </table>
+            {editReport && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditReport(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Report</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=report&id=${editReport.id}`,
+                        editFormData
+                      );
+                      await getAlluser();
+                      setEditReport(null);
+                    } catch {
+                      alert("Failed to update report");
+                    }
+                  }}>
+                    {["type", "start_date", "end_date", "generated_at", "data"].map((field) => (
+                      <div key={field}>
+                        <label>{field.replace("_", " ").toUpperCase()}</label>
+                        <input
+                          type={field.includes("date") || field === "generated_at" ? "date" : "text"}
+                          value={editFormData[field]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewReport && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewReport(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Report Details</h3>
+                  <p><strong>Type:</strong> {viewReport.type}</p>
+                  <p><strong>Start Date:</strong> {viewReport.start_date}</p>
+                  <p><strong>End Date:</strong> {viewReport.end_date}</p>
+                  <p><strong>Generated At:</strong> {viewReport.generated_at}</p>
+                  <p><strong>Data:</strong> {viewReport.data}</p>
+                </div>
+              </div>
+            )}
+            {deleteReport && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteReport(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete the report <strong>{deleteReport.type}</strong>?</p>
+                  <button onClick={() => setDeleteReport(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=report&id=${deleteReport.id}`);
+                      await getAlluser();
+                      setDeleteReport(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete report");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Report has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
+                  <button className="popup-close-create" onClick={() => setShowPopup(false)}>
                     <CiCircleRemove />
                   </button>
                   <CreateReport
@@ -197,6 +281,7 @@ const ReportPage = () => {
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

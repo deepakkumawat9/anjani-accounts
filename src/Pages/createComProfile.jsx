@@ -1,149 +1,147 @@
-import axios from 'axios'
-import React, { useState } from 'react'
-import { CgWebsite } from 'react-icons/cg'
-import { FaAddressBook, FaRegCheckCircle, FaUser } from 'react-icons/fa'
-import { GiCalendarHalfYear } from 'react-icons/gi'
-import { GoNumber } from 'react-icons/go'
-import { MdDriveFileRenameOutline, MdEmail } from 'react-icons/md'
-import { TbPasswordUser } from 'react-icons/tb'
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { createCompanyProfile } from "../Api/userApi"; // ✅ centralized
 
-const CreateCompanyProfile = ({onUserCreated}) => {
-    const InitialState = {
+const CreateCompanyProfile = ({ onUserCreated }) => {
+    const initialState = {
         name: "",
-        email:"",
-        phone:"",
-        address:"",
-        website:"",
-        establishedYear:"",
-    }
+        email: "",
+        phone: "",
+        address: "",
+        website: "",
+        establishedYear: "",
+    };
 
-    const [data, setData] = useState(InitialState)
-    console.log(data, "data1")
-    const [showPopup, setShowPopup] = useState(false)
+    const [data, setData] = useState(initialState);
+    const [showPopup, setShowPopup] = useState(false);
 
-    const handelChange = (event) => {
-        const { name, value } = event.target
-        setData({
-            ...data , [name]:value
-        })
-    }
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setData({ ...data, [name]: value });
+    };
 
-    const handelSubmit = async() => {
+    const handleSubmit = async (e) => {
+        e.preventDefault();
         try {
-            const response = await axios.post("http://localhost:3008/account/API/V1/common?table=companyProfile", data)
-            console.log(response, "response1")
-            if(response.status === 201){
-                setData(response.data)
-            }
+            const payload = {
+                ...data,
+                establishedYear: parseInt(data.establishedYear),
+            };
+
+            await createCompanyProfile(payload);
+            setShowPopup(true);
+            setData(initialState);
+            onUserCreated?.();
         } catch (error) {
-            console.log(error.message)
+            console.error("Error creating company profile:", error.message);
         }
-        }
+    };
 
-    const handleCloseAllPopups = () => {
-        setShowPopup(false)
-        onUserCreated()
-    }
+    return (
+        <>
+            <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+                <div
+                    className="popup-content-box"
+                    onClick={(e) => e.stopPropagation()}
+                    style={{
+                        backgroundColor: "#f3f3f3",
+                        padding: "0",
+                        maxWidth: "900px",
+                        width: "100%",
+                        borderRadius: "10px",
+                        overflow: "hidden",
+                        position: "relative",
+                    }}
+                >
+                    {/* Header */}
+                    <div
+                        style={{
+                            background: "#fff",
+                            padding: "15px 20px",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                        }}
+                    >
+                        <h3 style={{ margin: 0 }}>
+                            <FaPlus style={{ marginRight: "8px" }} />
+                            Add Company Profile
+                        </h3>
+                        <button
+                            onClick={() => onUserCreated?.()}
+                            className="popup-close-icon"
+                        >
+                            <CiCircleRemove />
+                        </button>
+                    </div>
 
+                    {/* Form */}
+                    <form
+                        onSubmit={handleSubmit}
+                        className="popup-form"
+                        style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+                    >
+                        <div
+                            style={{
+                                display: "grid",
+                                gridTemplateColumns: "repeat(3, 1fr)",
+                                gap: "20px",
+                            }}
+                        >
+                            {[
+                                { label: "Name", name: "name", type: "text" },
+                                { label: "Email", name: "email", type: "email" },
+                                { label: "Phone", name: "phone", type: "text" },
+                                { label: "Address", name: "address", type: "text" },
+                                { label: "Website", name: "website", type: "text" },
+                                { label: "Established Year", name: "establishedYear", type: "number" },
+                            ].map(({ label, name, type }) => (
+                                <div key={name}>
+                                    <label>{label}</label>
+                                    <input
+                                        type={type}
+                                        name={name}
+                                        value={data[name]}
+                                        onChange={handleChange}
+                                        placeholder={`Enter ${label}`}
+                                        required
+                                        style={{
+                                            padding: "10px",
+                                            width: "100%",
+                                            borderRadius: "6px",
+                                            border: "1px solid #ccc",
+                                            marginTop: "5px",
+                                        }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
 
-
-
-  return (
-    <>
-     <div className="sale-container-create">
-                    <h2 className="Main-title">
-                        Add New Company Profile <FaUser className="input-icon" />
-                    </h2>
-                    <form className="Main-form" onSubmit={handelSubmit}>
-                        <label className="input-lable">Name</label>
-                        <div className="input-groups">
-                            <MdDriveFileRenameOutline className="input-icon" />
-                            <input
-                                type="text"
-                                name="name"
-                                value={data.name}
-                                placeholder="Enter your name ..."
-                                onChange={handelChange}
-                                required
-                            />
-                        </div>
-                        <label className="input-lable">Email</label>
-                        <div className="input-groups">
-                            <MdEmail className="input-icon" />
-                            <input
-                                type="email"
-                                name="email"
-                                value={data.email}
-                                placeholder="Enter your email ..."
-                                onChange={handelChange}
-                                required
-                            />
-                        </div>
-                        <label className="input-lable">Phone Number</label>
-                        <div className="input-groups">
-                            <GoNumber className="input-icon" />
-                            <input
-                                type="number"
-                                name="phone"
-                                value={data.phone}
-                                placeholder="Enter your phone number ..."
-                                onChange={handelChange}
-                                required
-                            />
-                        </div>
-                        <label className="input-lable">Address</label>
-                        <div className="input-groups">
-                            <FaAddressBook className="input-icon" />
-                            <input
-                                type="text"
-                                name="address"
-                                value={data.address}
-                                placeholder="Enter your address ..."
-                                onChange={handelChange}
-                                required
-                            />
-                        </div>
-                        <label className="input-lable">Website</label>
-                        <div className="input-groups">
-                            <CgWebsite className="input-icon" />
-                            <input
-                                type="text"
-                                name="website"
-                                value={data.website}
-                                placeholder="Enter your website ..."
-                                onChange={handelChange}
-                                required
-                            />
-                        </div>
-                        <label className="input-lable">Established Year</label>
-                        <div className="input-groups">
-                            <GiCalendarHalfYear className="input-icon" />
-                            <input
-                                type="text"
-                                name="establishedYear"
-                                value={data.establishedYear}
-                                placeholder="Enter your established year..."
-                                onChange={handelChange}
-                                required
-                            />
-                        </div>
-                        <div>
-                            <button className="submit-btn">Submit</button>
-                        </div>
+                        <button className="popup-submit-btn" style={{ marginTop: "30px" }}>
+                            Submit
+                        </button>
                     </form>
-                    {showPopup && (
-                        <div className="popup-overlay">
-                            <div className="popup-content">
-                                <FaRegCheckCircle className="popup-icon" />
-                                <h3>Success</h3>
-                                <p>New Company Profile registration is successful.</p>
-                                <button onClick={handleCloseAllPopups}>Close</button>
-                            </div>
-                        </div>
-                    )}
                 </div>
-    </>
-  )
-}
+            </div>
 
-export default CreateCompanyProfile
+            {showPopup && (
+                <div className="popup-overlay-create">
+                    <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+                        <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+                        <h3>Company Created</h3>
+                        <p>Company profile has been added successfully.</p>
+                        <button
+                            className="popup-submit-btn"
+                            onClick={() => setShowPopup(false)}
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+};
+
+export default CreateCompanyProfile;

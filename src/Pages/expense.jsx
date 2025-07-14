@@ -10,12 +10,23 @@ import { FaUserGroup } from "react-icons/fa6";
 import { CiCircleRemove } from "react-icons/ci";
 import { Link } from "react-router-dom";
 import CreateExpense from "./createExpense";
+import { FaRegCheckCircle } from "react-icons/fa";
 
 const ExpensePage = () => {
   const [alldata, setAlldata] = useState([]);
   const [findData, setFindData] = useState([]);
   const [searchData, setSearchData] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [viewExpense, setViewExpense] = useState(null);
+  const [editExpense, setEditExpense] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    description: "",
+    amount: "",
+    date_incurred: "",
+    category: ""
+  });
+  const [deleteExpense, setDeleteExpense] = useState(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const services = [
     {
@@ -139,25 +150,20 @@ const ExpensePage = () => {
                     <td>{value.category}</td>
 
                     <td className="icon-buttons">
-                      <Link
-                        to={`/expenseEdit/${value.id}`}
-                        className="edit-icon"
-                      >
+                      <button className="edit-icon" onClick={() => {
+                        setEditExpense(value);
+                        setEditFormData({ ...value });
+                      }}>
                         <i className="fa-solid fa-edit"></i>
-                      </Link>
-                      <Link
-                        to={`/expenseView/${value.id}`}
-                        className="view-icon"
-                      >
+                      </button>
+                      <button className="view-icon" onClick={() => setViewExpense(value)}>
                         <i className="fa-solid fa-eye"></i>
-                      </Link>
-                      <Link
-                        to={`/expenseDelete/${value.id}`}
-                        className="delete-icon"
-                      >
+                      </button>
+                      <button className="delete-icon" onClick={() => setDeleteExpense(value)}>
                         <i className="fa-solid fa-trash"></i>
-                      </Link>
+                      </button>
                     </td>
+
                   </tr>
                 ))}
                 {findData.length === 0 && (
@@ -172,11 +178,90 @@ const ExpensePage = () => {
                 )}
               </tbody>
             </table>
+            {editExpense && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setEditExpense(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Edit Expense</h3>
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await axios.put(
+                        `http://localhost:3008/account/API/V1/common?table=Expense&id=${editExpense.id}`,
+                        editFormData
+                      );
+                      await getAlluser();
+                      setEditExpense(null);
+                    } catch {
+                      alert("Failed to update expense");
+                    }
+                  }}>
+                    {["description", "amount", "date_incurred", "category"].map((key) => (
+                      <div key={key}>
+                        <label>{key.replace("_", " ").toUpperCase()}</label>
+                        <input
+                          type={key === "amount" ? "number" : key === "date_incurred" ? "date" : "text"}
+                          value={editFormData[key]}
+                          onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })}
+                          required
+                        />
+                      </div>
+                    ))}
+                    <button type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+            )}
+            {viewExpense && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setViewExpense(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3 style={{ textAlign: "center" }}>Expense Details</h3>
+                  <p><strong>Description:</strong> {viewExpense.description}</p>
+                  <p><strong>Amount:</strong> {viewExpense.amount}</p>
+                  <p><strong>Date:</strong> {viewExpense.date_incurred}</p>
+                  <p><strong>Category:</strong> {viewExpense.category}</p>
+                </div>
+              </div>
+            )}
+            {deleteExpense && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create">
+                  <button className="popup-close-create" onClick={() => setDeleteExpense(null)}>
+                    <CiCircleRemove />
+                  </button>
+                  <h3>Confirm Delete</h3>
+                  <p>Are you sure you want to delete <strong>{deleteExpense.description}</strong>?</p>
+                  <button onClick={() => setDeleteExpense(null)}>Cancel</button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=Expense&id=${deleteExpense.id}`);
+                      await getAlluser();
+                      setDeleteExpense(null);
+                      setShowDeletePopup(true);
+                    } catch {
+                      alert("Failed to delete expense");
+                    }
+                  }}>Yes, Delete</button>
+                </div>
+              </div>
+            )}
+            {showDeletePopup && (
+              <div className="popup-overlay-create">
+                <div className="popup-content-create" style={{ textAlign: "center" }}>
+                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
+                  <h3>Successfully Deleted</h3>
+                  <p>Expense has been deleted.</p>
+                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
+                </div>
+              </div>
+            )}
             {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
-              >
+              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
                 <div
                   className="popup-content-create"
                   onClick={(e) => e.stopPropagation()}
@@ -190,12 +275,13 @@ const ExpensePage = () => {
                   <CreateExpense
                     onUserCreated={() => {
                       setShowPopup(false);
-                      getAlluser();
+                      getAlluser(); // Refresh the table after creation
                     }}
                   />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

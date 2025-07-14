@@ -1,130 +1,208 @@
-import axios from "axios";
-import { Scale3D } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { BiSolidCalendarEdit } from "react-icons/bi";
-import { FaRegCheckCircle, FaUser } from "react-icons/fa";
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { MdDriveFileRenameOutline } from "react-icons/md";
 import { GiPriceTag } from "react-icons/gi";
-import { ImSortAmountAsc } from "react-icons/im";
+import { MdProductionQuantityLimits } from "react-icons/md";
+import { BiSolidCalendarEdit } from "react-icons/bi";
+import { CiCircleRemove } from "react-icons/ci";
+import { createSale } from "../Api/userApi"; // ✅ Use centralized API
 
-import { MdDriveFileRenameOutline, MdEmail, MdOutlineDateRange, MdProductionQuantityLimits } from "react-icons/md";
-import { TbPasswordUser } from "react-icons/tb";
-
-const CreateSale = () => {
-  const InisitalState = {
-    productName: "",
+const CreateSale = ({ onUserCreated }) => {
+  const initialState = {
+    productId: "",
+    customerId: "",
     quantity: "",
     price: "",
-    totalAmount: "",
-    saleDate: "",
+    createdBy: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=sale ",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
-        setShowPopup(true);
-      }
+      const formattedData = {
+        productId: parseInt(data.productId),
+        customerId: parseInt(data.customerId),
+        quantity: parseInt(data.quantity),
+        price: parseFloat(data.price),
+        createdBy: parseInt(data.createdBy),
+      };
+
+      await createSale(formattedData); // ✅ use centralized method
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating sale:", error.message);
     }
   };
 
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Product <FaUser className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-        <label className="input-lable">ProductName</label>
-        <div className="input-groups">
-          <MdDriveFileRenameOutline className="input-icon" />
-          <input
-            type="text"
-            name="productName"
-            value={data.productName}
-            placeholder="Enter your productName ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Quantity</label>
-        <div className="input-groups">
-          <MdProductionQuantityLimits className="input-icon" />
-          <input
-            type="text"
-            name="quantity"
-            value={data.quantity}
-            placeholder="Enter your quantity ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Price</label>
-        <div className="input-groups">
-          <GiPriceTag className="input-icon" />
-          <input
-            type="text"
-            name="password"
-            value={data.password}
-            placeholder="Enter your password ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">TotalAmount</label>
-        <div className="input-groups">
-          <ImSortAmountAsc className="input-icon" />
-          <input
-            type="text"
-            name="totalAmount"
-            value={data.totalAmount}
-            placeholder="Enter your totalAmount ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">SaleDate</label>
-        <div className="input-groups">
-          <BiSolidCalendarEdit className="input-icon" />
-          <input
-            type="date"
-            name="saleDate"
-            value={data.saleDate}
-            placeholder="Enter your saleDate ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "900px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Sale
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+              style={{
+                background: "transparent",
+                border: "none",
+                fontSize: "20px",
+                color: "red",
+                cursor: "pointer",
+              }}
+            >
+              <CiCircleRemove />
+            </button>
+          </div>
 
-        <button className="create-submit-btn">Submit</button>
-      </form>
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="popup-form"
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              <div>
+                <label>Product ID</label>
+                <div style={{ position: "relative" }}>
+                  <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="productId"
+                    value={data.productId}
+                    onChange={handleChange}
+                    placeholder="Enter product ID"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Customer ID</label>
+                <div style={{ position: "relative" }}>
+                  <BiSolidCalendarEdit style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="customerId"
+                    value={data.customerId}
+                    onChange={handleChange}
+                    placeholder="Enter customer ID"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Quantity</label>
+                <div style={{ position: "relative" }}>
+                  <MdProductionQuantityLimits style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="quantity"
+                    value={data.quantity}
+                    onChange={handleChange}
+                    placeholder="Enter quantity"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Price</label>
+                <div style={{ position: "relative" }}>
+                  <GiPriceTag style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="price"
+                    value={data.price}
+                    onChange={handleChange}
+                    placeholder="Enter price"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Created By (User ID)</label>
+                <div style={{ position: "relative" }}>
+                  <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="createdBy"
+                    value={data.createdBy}
+                    onChange={handleChange}
+                    placeholder="Enter creator user ID"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" className="popup-submit-btn" style={{ marginTop: "30px" }}>
+              Submit
+            </button>
+          </form>
+        </div>
+      </div>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon" />
-            <h3>Success</h3>
-            <p>User Sale creation is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Sale Created</h3>
+            <p>Sale has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

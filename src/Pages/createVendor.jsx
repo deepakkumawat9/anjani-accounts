@@ -1,128 +1,147 @@
-import axios from "axios";
-import { PhoneIcon } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { FaAddressBook, FaRegCheckCircle, FaUser } from "react-icons/fa";
-import { FaScaleBalanced } from "react-icons/fa6";
-import { FcPaid } from "react-icons/fc";
-import { FiType } from "react-icons/fi";
-import { MdDriveFileRenameOutline, MdEmail } from "react-icons/md";
+import React, { useState } from "react";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { createVendor } from "../Api/userApi";
 
-const CreateVendor = () => {
-  const InisitalState = {
+const CreateVendor = ({ onUserCreated }) => {
+  const initialState = {
     name: "",
     email: "",
-    phone:"",
+    phone: "",
     address: "",
-    total_paid:""
+    total_paid: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
-    const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=vendor",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
-        setShowPopup(true);
-      }
+      const payload = {
+        ...data,
+        total_paid: parseFloat(data.total_paid),
+      };
+
+      await createVendor(payload);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating vendor:", error.message);
     }
   };
 
-
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Vendor <FaUser className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-      <label className="input-lable">Name</label>
-        <div className="input-groups">
-          <MdDriveFileRenameOutline className="input-icon" />
-          <input
-            type="text"
-            name="name"
-            value={data.name}
-            placeholder="Enter your name ..."
-            onChange={handelChange}
-            required
-          />
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "900px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Vendor
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+            >
+              <CiCircleRemove />
+            </button>
+          </div>
+
+          {/* Form */}
+          <form
+            className="popup-form"
+            onSubmit={handleSubmit}
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              {[
+                { label: "Name", name: "name", type: "text" },
+                { label: "Email", name: "email", type: "email" },
+                { label: "Phone", name: "phone", type: "text" },
+                { label: "Address", name: "address", type: "text" },
+                { label: "Total Paid", name: "total_paid", type: "number" },
+              ].map(({ label, name, type }) => (
+                <div key={name}>
+                  <label>{label}</label>
+                  <input
+                    type={type}
+                    name={name}
+                    value={data[name]}
+                    onChange={handleChange}
+                    placeholder={`Enter ${label}`}
+                    required
+                    style={{
+                      padding: "10px",
+                      width: "100%",
+                      borderRadius: "6px",
+                      border: "1px solid #ccc",
+                      marginTop: "5px",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button className="popup-submit-btn" style={{ marginTop: "30px" }}>
+              Submit
+            </button>
+          </form>
         </div>
-        <label className="input-lable">Email</label>
-        <div className="input-groups">
-        <MdEmail className="input-icon" />
-          <input
-            type="email"
-            name="email"
-            value={data.email}
-            placeholder="Enter your email ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Phone</label>
-        <div className="input-groups">
-        <PhoneIcon className="input-icon" />
-          <input
-            type="number"
-            name="phone"
-            value={data.phone}
-            placeholder="Enter your phone ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Address</label>
-        <div className="input-groups">
-        <FaAddressBook className="input-icon" />
-          <input
-            type="text"
-            name="address"
-            value={data.address}
-            placeholder="Enter your address ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <label className="input-lable">Total_Paid</label>
-        <div className="input-groups">
-        <FcPaid className="input-icon" />
-          <input
-            type="text"
-            name="total_paid"
-            value={data.total_paid}
-            placeholder="Enter your total_paid ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <button className="create-submit-btn">Submit</button>
-      </form>
+      </div>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon"/>
-            <h3>Success</h3>
-            <p>User Vendor created is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div
+            className="popup-content-box"
+            style={{ textAlign: "center", maxWidth: "400px" }}
+          >
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Vendor Created</h3>
+            <p>Vendor has been added successfully.</p>
+            <button
+              className="popup-submit-btn"
+              onClick={() => setShowPopup(false)}
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

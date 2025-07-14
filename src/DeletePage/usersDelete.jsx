@@ -4,7 +4,7 @@ import { FaRegCheckCircle } from "react-icons/fa";
 import { MdAutoDelete } from "react-icons/md";
 import { Link, useParams, useNavigate } from "react-router-dom";
 
-const UsersDelete = ({}) => {
+const UsersDelete = ({ }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [formData, setFormData] = useState(null);

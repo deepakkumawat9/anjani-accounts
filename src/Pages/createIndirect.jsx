@@ -1,86 +1,145 @@
-import axios from "axios";
 import React, { useState } from "react";
-import { FaRegCheckCircle } from "react-icons/fa";
-import { FaMoneyBill1Wave } from "react-icons/fa6";
+import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { createIndirect } from "../Api/userApi";
 
-import { MdOutlineDateRange, MdOutlineProductionQuantityLimits } from "react-icons/md";
-
-const CreateIndirect = () => {
-  const InisitalState = {
+const CreateIndirect = ({ onUserCreated }) => {
+  const initialState = {
+    company_id: "",
+    user_id: "",
     amount: "",
     transaction_date: "",
   };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
+
+  const [data, setData] = useState(initialState);
   const [showPopup, setShowPopup] = useState(false);
 
-  const handelChange = (event) => {
-    const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setData({ ...data, [name]: value });
   };
 
-  const handelSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/common?table=Indirect ",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
-        setShowPopup(true);
-      }
+      const payload = {
+        ...data,
+        company_id: parseInt(data.company_id),
+        user_id: parseInt(data.user_id),
+        amount: parseFloat(data.amount),
+      };
+
+      await createIndirect(payload);
+      setShowPopup(true);
+      setData(initialState);
+      onUserCreated?.();
     } catch (error) {
-      console.log(error.message);
+      console.error("Error creating indirect:", error.message);
     }
   };
 
   return (
-    <div className="sale-container-create">
-      <h2 className="Main-title">
-        Add New Product <MdOutlineProductionQuantityLimits className="input-icon" />
-      </h2>
-      <form className="Main-form" onSubmit={handelSubmit}>
-        <label className="input-lable">Amount</label>
-        <div className="input-groups">
-          <FaMoneyBill1Wave className="input-icon" />
-          <input
-            type="text"
-            name="amount"
-            value={data.amount}
-            placeholder="Enter your amount ..."
-            onChange={handelChange}
-            required
-          />
+    <>
+      <div className="popup-overlay-create" onClick={() => onUserCreated?.()}>
+        <div
+          className="popup-content-box"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: "#f3f3f3",
+            padding: "0",
+            maxWidth: "900px",
+            width: "100%",
+            borderRadius: "10px",
+            overflow: "hidden",
+            position: "relative",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "#fff",
+              padding: "15px 20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <h3 style={{ margin: 0 }}>
+              <FaPlus style={{ marginRight: "8px" }} />
+              Add New Indirect Expense
+            </h3>
+            <button
+              onClick={() => onUserCreated?.()}
+              className="popup-close-icon"
+            >
+              <CiCircleRemove />
+            </button>
+          </div>
+
+          {/* Form */}
+          <form
+            className="popup-form"
+            onSubmit={handleSubmit}
+            style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "20px",
+              }}
+            >
+              {[
+                { label: "Company ID", name: "company_id", type: "number" },
+                { label: "User ID", name: "user_id", type: "number" },
+                { label: "Amount", name: "amount", type: "number" },
+                { label: "Transaction Date", name: "transaction_date", type: "date" },
+              ].map(({ label, name, type }) => (
+                <div key={name}>
+                  <label>{label}</label>
+                  <input
+                    type={type}
+                    name={name}
+                    value={data[name]}
+                    onChange={handleChange}
+                    placeholder={`Enter ${label}`}
+                    required
+                    style={{
+                      padding: "10px",
+                      width: "100%",
+                      borderRadius: "6px",
+                      border: "1px solid #ccc",
+                      marginTop: "5px",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              className="popup-submit-btn"
+              style={{ marginTop: "30px" }}
+            >
+              Submit
+            </button>
+          </form>
         </div>
-        <label className="input-lable">Transaction_Date</label>
-        <div className="input-groups">
-          <MdOutlineDateRange className="input-icon" />
-          <input
-            type="date"
-            name="transaction_date"
-            value={data.transaction_date}
-            placeholder="Enter your transaction_date ..."
-            onChange={handelChange}
-            required
-          />
-        </div>
-        <button className="create-submit-btn">Submit</button>
-      </form>
+      </div>
+
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <FaRegCheckCircle className="popup-icon" />
-            <h3>Success</h3>
-            <p>User Indirect Creation is successful.</p>
-            <button onClick={() => setShowPopup(false)}>Close</button>
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center", maxWidth: "400px" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Indirect Expense Created</h3>
+            <p>Indirect expense has been added successfully.</p>
+            <button className="popup-submit-btn" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
