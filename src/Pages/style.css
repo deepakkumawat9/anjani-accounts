@@ -496,4 +496,25 @@
 
 .card-info .change.profit {
     color: #059669;
+    font-size: 1.6rem;
+    color: #1f2937;
+    margin: 0;
+}
+
+.card-info .change {
+    margin-top: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.card-info .change.positive {
+    color: #16a34a;
+}
+
+.card-info .change.negative {
+    color: #dc2626;
+}
+
+.card-info .change.profit {
+    color: #059669;
 }
