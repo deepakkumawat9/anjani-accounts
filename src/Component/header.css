@@ -1,0 +1,67 @@
+/* Custom Navbar Styling */
+.custom-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050; 
+  padding: 10px 20px;
+  background-color: #5cc310 !important;
+  font-family: serif;
+}
+
+/* Navbar Brand Styling */
+.custom-navbar .navbar-brand {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ffdd57 !important;
+}
+
+/* Navbar Links Styling */
+.custom-navbar .nav-link {
+  color: white !important;
+  font-size: 1rem;
+  transition: color 0.3s ease-in-out;
+}
+
+.custom-navbar .nav-link:hover {
+  color: #ffdd57 !important;
+}
+
+/* Account Icon Button */
+.account-icon {
+  margin-left: 15px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+}
+
+.header-icon {
+  display: flex;
+  font-size: xx-large;
+  color: #ffdd57;
+  margin-left: -17%;
+}
+
+.account-icon svg {
+  stroke: #ffdd57;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .custom-navbar {
+    padding: 8px 15px;
+  }
+
+  .custom-navbar .nav-link {
+    text-align: center;
+    display: block;
+    padding: 10px;
+  }
+
+  .account-icon {
+    margin-top: 10px;
+  }
+}
