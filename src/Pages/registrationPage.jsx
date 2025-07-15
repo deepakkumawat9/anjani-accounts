@@ -45,7 +45,7 @@ const RegistrationPage = () => {
         });
         setTimeout(() => {
           navigate("/dashboard");
-        }, 2000); 
+        }, 2000);
       }
     } catch (error) {
       setShowPopup({

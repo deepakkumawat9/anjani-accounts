@@ -222,3 +222,10 @@ export const updateSaleById = (id, data) =>
 
 export const deleteSaleById = (id) =>
     request(`${API_BASE_URL}/sale/${id}`, { method: "DELETE" });
+
+// login
+export const loginUser = ({ username, password }) =>
+    request(`${API_BASE_URL}/user/login`, {
+        method: "POST",
+        data: { username, password }
+    });
