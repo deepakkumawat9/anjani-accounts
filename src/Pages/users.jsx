@@ -48,10 +48,9 @@ const UserPage = () => {
     }
   };
 
-  // Fetch on load and whenever pagination/limit changes
+
   useEffect(() => {
     fetchUsers();
-    // eslint-disable-next-line
   }, [currentPage, limit]);
 
   // Search effect
@@ -103,9 +102,14 @@ const UserPage = () => {
           </div>
         </div>
         <div className="user-topbar-row">
-          <button className="add-user-btn" onClick={() => setShowPopup(true)}>
-            <FaPlus /> Add User
-          </button>
+          <select
+            className="user-limit-select"
+            value={limit}
+            onChange={e => { setLimit(Number(e.target.value)); setCurrentPage(1); }}>
+            {LIMIT_OPTIONS.map(l => (
+              <option value={l} key={l}>Show {l}</option>
+            ))}
+          </select>
           <div className="user-search-box">
             <FaSearch />
             <input
@@ -116,14 +120,7 @@ const UserPage = () => {
             />
 
           </div>
-          <select
-            className="user-limit-select"
-            value={limit}
-            onChange={e => { setLimit(Number(e.target.value)); setCurrentPage(1); }}>
-            {LIMIT_OPTIONS.map(l => (
-              <option value={l} key={l}>Show {l}</option>
-            ))}
-          </select>
+
         </div>
 
         {/* Table */}

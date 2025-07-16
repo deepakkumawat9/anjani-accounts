@@ -28,7 +28,7 @@ const data = {
 
 const options = {
     responsive: true,
-    maintainAspectRatio: false, // ✅ Required for custom height to apply
+    maintainAspectRatio: false,
     plugins: {
         legend: { display: false },
     },
@@ -36,7 +36,7 @@ const options = {
 
 const Charts = () => {
     return (
-        <div style={{ height: "220px" }}> {/* ✅ force height */}
+        <div style={{ height: "220px" }}>
             <Line data={data} options={options} />
         </div>
     );

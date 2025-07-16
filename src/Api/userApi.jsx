@@ -139,11 +139,11 @@ export const updateUserById = (id, data) =>
         data,
     });
 
-// Delete a user by id
 export const deleteUserById = (id) =>
     request(`${API_BASE_URL}/common?table=user&id=${id}`, {
         method: "DELETE",
     });
+
 export const getAllUsers = (page = 1, limit = 25) =>
     request(`${API_BASE_URL}/user/details?page=${page}&limit=${limit}`);
 
@@ -228,4 +228,31 @@ export const loginUser = ({ username, password }) =>
     request(`${API_BASE_URL}/user/login`, {
         method: "POST",
         data: { username, password }
+    });
+
+export const registerUser = (data) =>
+    request(`${API_BASE_URL}/user`, {
+        method: "POST",
+        data,
+    });
+// Forgot Password: Send OTP
+export const sendOtpToEmail = (email) =>
+    request(`${API_BASE_URL}/user/forgot-password`, {
+        method: "POST",
+        data: { email },
+    });
+
+
+// Forgot Password: Verify OTP
+export const verifyOtp = ({ email, otp }) =>
+    request(`${API_BASE_URL}/user/verify-otp`, {
+        method: "POST",
+        data: { email, otp },
+    });
+
+// Forgot Password: Reset Password
+export const resetPassword = ({ email, newPassword }) =>
+    request(`${API_BASE_URL}/user/reset-password/${email}`, {
+        method: "POST",
+        data: { newPassword },
     });

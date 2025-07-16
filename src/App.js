@@ -115,7 +115,7 @@ import CreateSetting from "./Pages/createSetting";
 import SettingView from "./ViewPage/settingView";
 import SettingDelete from "./DeletePage/settingDelete";
 import SettingEdit from "./EditPage/settingEdit";
-
+import ForgotPasswordPage from "./Pages/ForgetPasswordPage";
 function App() {
   return (
     <div className="App">
@@ -124,59 +124,60 @@ function App() {
           <Route path="/" element={<AccountingSoftware />} />
           <Route path="/registrationPage" element={<RegistrationPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/users" element={<UserPage/>} />
-          <Route path="/asset" element={<AssetPage/>} />
-          <Route path="/auditTrail" element={<AuditTrailPage/>} />
+          <Route path="/users" element={<UserPage />} />
+          <Route path="/asset" element={<AssetPage />} />
+          <Route path="/auditTrail" element={<AuditTrailPage />} />
           <Route path="/loginPage" element={<LoginPage />} />
-          <Route path="/voucher" element={<VoucherPage/>} />
-          <Route path="/vendor" element={<VendorPage/>} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/voucher" element={<VoucherPage />} />
+          <Route path="/vendor" element={<VendorPage />} />
           <Route path="/sales" element={<SalesPage />} />
-          <Route path="/setting" element={<SettingPage/>} />
+          <Route path="/setting" element={<SettingPage />} />
           <Route path="/purchase" element={<PurchasePage />} />
           <Route path="/createSales" element={<CreateSale />} />
-          <Route path="/createSetting" element={<CreateSetting/>} />
+          <Route path="/createSetting" element={<CreateSetting />} />
           <Route path="/invoices" element={<InvoicePage />} />
           <Route path="/createInvoice" element={<CreateInvoice />} />
-          <Route path="/createAuditTrail" element={<CreateAuditTrail/>} />
-          <Route path="/createVoucher" element={<CreateVoucher/>} />
+          <Route path="/createAuditTrail" element={<CreateAuditTrail />} />
+          <Route path="/createVoucher" element={<CreateVoucher />} />
           <Route path="/accounts" element={<AccountPage />} />
           <Route path="/journalEntry" element={<JournalEntryPage />} />
           <Route path="/createJournalEntry" element={<CreateJournalEntry />} />
           <Route path="/payment" element={<PaymentPage />} />
           <Route path="/createPayment" element={<CreatePayment />} />
           <Route path="/transaction" element={<TransactionPage />} />
-          <Route path="/report" element={<ReportPage/>} />
+          <Route path="/report" element={<ReportPage />} />
           <Route path="/customer" element={<CustomerPage />} />
           <Route path="/createCustomer" element={<CreateCustometr />} />
-          <Route path="/createAsset" element={<CreateAsset/>} />
+          <Route path="/createAsset" element={<CreateAsset />} />
           <Route path="/direct" element={<DirectPage />} />
           <Route path="/createDirect" element={<CreateDirect />} />
           <Route path="/indirect" element={<IndirectPage />} />
-          <Route path="/client" element={<ClientPage/>} />
+          <Route path="/client" element={<ClientPage />} />
           <Route path="/createIndirect" element={<CreateIndirect />} />
-          <Route path="/createClient" element={<CreateClient/>} />
+          <Route path="/createClient" element={<CreateClient />} />
           <Route path="/expense" element={<ExpensePage />} />
           <Route path="/createExpense" element={<CreateExpense />} />
-          <Route path="/createReport" element={<CreateReport/>} />
-          <Route path="/createVendor" element={<CreateVendor/>} />
-          <Route path="/createLiability" element={<CreateLiability/>} />
-          <Route path="/createBudget" element={<CreateBudget/>} />
-          <Route path="/createComProfile" element={<CreateCompanyProfile/>} />
+          <Route path="/createReport" element={<CreateReport />} />
+          <Route path="/createVendor" element={<CreateVendor />} />
+          <Route path="/createLiability" element={<CreateLiability />} />
+          <Route path="/createBudget" element={<CreateBudget />} />
+          <Route path="/createComProfile" element={<CreateCompanyProfile />} />
           <Route path="/ledger" element={<LedgerPage />} />
-          <Route path="/budget" element={<BudgetPage/>} />
-          <Route path="/liability" element={<LiabilityPage/>} />
-          <Route path="/companyProfile" element={<CompanyProfilePage/>} />
+          <Route path="/budget" element={<BudgetPage />} />
+          <Route path="/liability" element={<LiabilityPage />} />
+          <Route path="/companyProfile" element={<CompanyProfilePage />} />
           <Route path="/createLedger" element={<CreateLedger />} />
           <Route path="/accountView/:id" element={<AccountView />} />
-          <Route path="/settingView/:id" element={<SettingView/>} />
-          <Route path="/auditTrailView/:id" element={<AuditTrailView/>} />
-          <Route path="/assetView/:id" element={<AssetView/>} />
-          <Route path="/voucherView/:id" element={<VoucherView/>} />
-          <Route path="/vendorView/:id" element={<VendorView/>} />
-          <Route path="/reportView/:id" element={<ReportView/>} />
+          <Route path="/settingView/:id" element={<SettingView />} />
+          <Route path="/auditTrailView/:id" element={<AuditTrailView />} />
+          <Route path="/assetView/:id" element={<AssetView />} />
+          <Route path="/voucherView/:id" element={<VoucherView />} />
+          <Route path="/vendorView/:id" element={<VendorView />} />
+          <Route path="/reportView/:id" element={<ReportView />} />
           <Route path="/transactionView/:id" element={<TransactionView />} />
           <Route path="/salesView/:id" element={<SalesView />} />
-          <Route path="/usersView/:id" element={<UsersView/>} />
+          <Route path="/usersView/:id" element={<UsersView />} />
           <Route path="/purchaseView/:id" element={<PurchaseView />} />
           <Route path="/paymentView/:id" element={<PaymentView />} />
           <Route path="/ledgerView/:id" element={<LedgerView />} />
@@ -184,21 +185,21 @@ function App() {
           <Route path="/invioceView/:id" element={<InvioceView />} />
           <Route path="/indirectView/:id" element={<IndirectView />} />
           <Route path="/expenseView/:id" element={<ExpenseView />} />
-          <Route path="/companyProfileView/:id" element={<CompanyProfileView/>} />
-          <Route path="/budgetView/:id" element={<BudgetView/>} />
-          <Route path="/liabilityView/:id" element={<LiabilityView/>} />
+          <Route path="/companyProfileView/:id" element={<CompanyProfileView />} />
+          <Route path="/budgetView/:id" element={<BudgetView />} />
+          <Route path="/liabilityView/:id" element={<LiabilityView />} />
           <Route path="/directView/:id" element={<DirectView />} />
           <Route path="/customerView/:id" element={<CustomerView />} />
-          <Route path="/clientView/:id" element={<ClientView/>} />
+          <Route path="/clientView/:id" element={<ClientView />} />
           <Route path="/accountDelete/:id" element={<AccountDelete />} />
-          <Route path="/auditTrailDelete/:id" element={<AuditTrailDelete/>} />
-          <Route path="/assetDelete/:id" element={<AssetDelete/>} />
+          <Route path="/auditTrailDelete/:id" element={<AuditTrailDelete />} />
+          <Route path="/assetDelete/:id" element={<AssetDelete />} />
           <Route path="/customerDelete/:id" element={<CustomerDelete />} />
-          <Route path="/settingDelete/:id" element={<SettingDelete/>} />
+          <Route path="/settingDelete/:id" element={<SettingDelete />} />
           <Route path="/directDelete/:id" element={<DirectDelete />} />
-          <Route path="/voucherDelete/:id" element={<VoucherDelete/>} />
-          <Route path="/vendorDelete/:id" element={<VendorDelete/>} />
-          <Route path="/reportDelete/:id" element={<ReportDelete/>} />
+          <Route path="/voucherDelete/:id" element={<VoucherDelete />} />
+          <Route path="/vendorDelete/:id" element={<VendorDelete />} />
+          <Route path="/reportDelete/:id" element={<ReportDelete />} />
           <Route path="/expenseDelete/:id" element={<ExpenseDelete />} />
           <Route path="/indirectDelete/:id" element={<IndirectDelete />} />
           <Route path="/invoiceDelete/:id" element={<InvoiceDelete />} />
@@ -207,35 +208,35 @@ function App() {
           <Route path="/paymentDelete/:id" element={<PaymentDelete />} />
           <Route path="/purchaseDelete/:id" element={<PurchaseDelete />} />
           <Route path="/salesDelete/:id" element={<SalesDelete />} />
-          <Route path="/clientDelete/:id" element={<ClienttDelete/>} />
-          <Route path="/usersDelete/:id" element={<UsersDelete/>} />
-          <Route path="/budgetDelete/:id" element={<BudgetDelete/>} />
-          <Route path="/liabilityDelete/:id" element={<LiabilityDelete/>} />
-          <Route path="/companyprofileDelete/:id" element={<CompanyProfileDelete/>} />
+          <Route path="/clientDelete/:id" element={<ClienttDelete />} />
+          <Route path="/usersDelete/:id" element={<UsersDelete />} />
+          <Route path="/budgetDelete/:id" element={<BudgetDelete />} />
+          <Route path="/liabilityDelete/:id" element={<LiabilityDelete />} />
+          <Route path="/companyprofileDelete/:id" element={<CompanyProfileDelete />} />
           <Route path="/transactionDelete/:id" element={<TransactionDelete />} />
-          <Route path="/accountEdit/:id" element={<AccountEdit/>} />
-          <Route path="/auditTrailEdit/:id" element={<AuditTrailEdit/>} />
-          <Route path="/assetEdit/:id" element={<AssetEdit/>} />
-          <Route path="/customerEdit/:id" element={<CustomerEdit/>} />
-          <Route path="/directEdit/:id" element={<DirectEdit/>} />
-          <Route path="/settingEdit/:id" element={<SettingEdit/>} />
-          <Route path="/voucherEdit/:id" element={<VoucherEdit/>} />
-          <Route path="/vendorEdit/:id" element={<VendorEdit/>} />
-          <Route path="/expenseEdit/:id" element={<ExpenseEdit/>} />
-          <Route path="/IndirectEdit/:id" element={<IndirectEdit/>} />
-          <Route path="/invoiceEdit/:id" element={<InvoiceEdit/>} />
-          <Route path="/journalEntryEdit/:id" element={<JournalEntryEdit/>} />
-          <Route path="/ledgerEdit/:id" element={<LedgerEdit/>} />
-          <Route path="/paymentEdit/:id" element={<PaymentEdit/>} />
-          <Route path="/clientEdit/:id" element={<ClientEdit/>} />
-          <Route path="/purchaseEdit/:id" element={<PurchaseEdit/>} />
-          <Route path="/salesEdit/:id" element={<SalesEdit/>} />
-          <Route path="/usersEdit/:id" element={<UsersEdit/>} />
-          <Route path="/reportEdit/:id" element={<ReportEdit/>} />
-          <Route path="/transactionEdit/:id" element={<TransactionEdit/>} />
-          <Route path="/companyProfileEdit/:id" element={<CompanyProfileEdit/>} />
-          <Route path="/liabilityEdit/:id" element={<LiabilityEdit/>} />
-          <Route path="/budgetEdit/:id" element={<BudgetEdit/>} />
+          <Route path="/accountEdit/:id" element={<AccountEdit />} />
+          <Route path="/auditTrailEdit/:id" element={<AuditTrailEdit />} />
+          <Route path="/assetEdit/:id" element={<AssetEdit />} />
+          <Route path="/customerEdit/:id" element={<CustomerEdit />} />
+          <Route path="/directEdit/:id" element={<DirectEdit />} />
+          <Route path="/settingEdit/:id" element={<SettingEdit />} />
+          <Route path="/voucherEdit/:id" element={<VoucherEdit />} />
+          <Route path="/vendorEdit/:id" element={<VendorEdit />} />
+          <Route path="/expenseEdit/:id" element={<ExpenseEdit />} />
+          <Route path="/IndirectEdit/:id" element={<IndirectEdit />} />
+          <Route path="/invoiceEdit/:id" element={<InvoiceEdit />} />
+          <Route path="/journalEntryEdit/:id" element={<JournalEntryEdit />} />
+          <Route path="/ledgerEdit/:id" element={<LedgerEdit />} />
+          <Route path="/paymentEdit/:id" element={<PaymentEdit />} />
+          <Route path="/clientEdit/:id" element={<ClientEdit />} />
+          <Route path="/purchaseEdit/:id" element={<PurchaseEdit />} />
+          <Route path="/salesEdit/:id" element={<SalesEdit />} />
+          <Route path="/usersEdit/:id" element={<UsersEdit />} />
+          <Route path="/reportEdit/:id" element={<ReportEdit />} />
+          <Route path="/transactionEdit/:id" element={<TransactionEdit />} />
+          <Route path="/companyProfileEdit/:id" element={<CompanyProfileEdit />} />
+          <Route path="/liabilityEdit/:id" element={<LiabilityEdit />} />
+          <Route path="/budgetEdit/:id" element={<BudgetEdit />} />
         </Routes>
       </BrowserRouter>
     </div>

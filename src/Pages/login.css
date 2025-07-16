@@ -13,8 +13,8 @@
     border-radius: 26px;
     overflow: hidden;
     box-shadow: 0 8px 40px rgba(33, 86, 162, 0.20);
-    max-width: 740px;
-    width: 96vw;
+    max-width: 1080px;
+    width: 100%;
     min-height: 430px;
     background: none;
     padding: 0;
@@ -36,20 +36,21 @@
 }
 
 .login-logo {
-    width: 100px;
-    /* shrink image */
-    height: 100px;
-    margin-bottom: 16px;
+    width: 162px;
+    height: auto;
+    margin-bottom: 42px;
     background: none;
     border-radius: 20px;
     object-fit: contain;
     box-shadow: 0 3px 14px #16449433;
+    margin-left: 63px;
 }
 
 .login-card.left h2,
 .login-card.left h1 {
     font-size: 2rem;
     margin-bottom: 8px;
+    margin-left: 52px;
 }
 
 .login-card.left h1 {
@@ -218,9 +219,8 @@
     font-size: 1.13rem;
     color: #183555;
     margin-left: 48px !important;
-    height: 44px;
-    padding-right: 40px;
-    /* This is key: */
+    height: 47px;
+    /* padding-right: 40px; */
     border-top-right-radius: 12px;
     border-bottom-right-radius: 8px;
     border-top-left-radius: 0;
@@ -230,4 +230,131 @@
 .input-group {
     border-radius: 12px;
     overflow: hidden;
+}
+
+.form-2col .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 32px;
+    margin-bottom: 30px;
+}
+
+.form-2col .input-group input {
+    width: 100%;
+    font-size: 1rem;
+}
+
+/* .login-card.right {
+    min-width: 480px;
+    max-width: 650px;
+    width: 100%;
+    margin: auto;
+    background: #111e2f;
+    border-radius: 20px;
+    box-shadow: 0 4px 32px rgba(0, 0, 0, 0.14);
+    padding: 2.8rem 2.2rem 2.2rem 2.2rem;
+} */
+
+/* Button full width below grid */
+.form-2col .login-btn {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Responsive: 1 col on mobile */
+@media (max-width: 900px) {
+    .form-2col .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px 0;
+    }
+
+    .login-card.right {
+        min-width: unset;
+        max-width: 100vw;
+        padding: 2rem 0.7rem;
+    }
+}
+
+/* ========== Registration Specific Overrides ========== */
+.registration-right-card {
+    max-width: 700px;
+    width: 100%;
+    margin: auto;
+}
+
+.registration-right-card .input-group input {
+    padding: 12px 8px;
+    font-size: .9rem;
+    width: 100%;
+    border-radius: 8px;
+}
+
+.registration-right-card .input-group {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.registration-right-card .input-group .input-icon {
+    margin-left: 10px;
+    margin-right: 8px;
+}
+
+.registration-right-card .input-group input::placeholder {
+    font-size: 0.95rem;
+}
+
+/* ========== Registration Popup Modal ========== */
+.popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 40, 80, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.popup-content {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.popup-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+.popup-content h3 {
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+    color: #10192b;
+}
+
+.popup-content p {
+    margin-bottom: 20px;
+    font-size: 1.02rem;
+    color: #374151;
+}
+
+.popup-content button {
+    padding: 10px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    background-color: #4391fe;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.popup-content button:hover {
+    background-color: #296fd8;
 }

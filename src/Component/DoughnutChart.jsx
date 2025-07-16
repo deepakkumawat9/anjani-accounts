@@ -22,7 +22,7 @@ const data = {
 
 const options = {
     responsive: true,
-    maintainAspectRatio: false, // ✅ Required
+    maintainAspectRatio: false,
     plugins: {
         legend: {
             position: "top",
@@ -32,7 +32,7 @@ const options = {
 
 const DoughnutChart = () => {
     return (
-        <div style={{ height: "220px" }}> {/* ✅ force height */}
+        <div style={{ height: "220px" }}>
             <Doughnut data={data} options={options} />
         </div>
     );

@@ -8,7 +8,7 @@ import { loginUser } from '../Api/userApi';
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState(''); // Changed from email
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -17,7 +17,6 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Use username, not email
       const response = await loginUser({ username, password });
       if (response.status === true) {
         localStorage.setItem('loggedInUser', JSON.stringify(response.data));
@@ -40,7 +39,8 @@ const LoginPage = () => {
           <img src="/loginimage.png" alt="Logo" className="login-logo" />
           <h2>Welcome Back!</h2>
         </div>
-        {/* Right Card (Login) */}
+
+        {/* Right Card */}
         <div className="login-card right">
           <h1 className="login-title">Login to Account</h1>
           <form className="login-form" onSubmit={handleLogin}>
@@ -67,11 +67,7 @@ const LoginPage = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-              <span
-                className="password-toggle"
-                onClick={() => setShowPassword((v) => !v)}
-                tabIndex={-1}
-              >
+              <span className="password-toggle" onClick={() => setShowPassword(v => !v)}>
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </span>
             </div>
@@ -83,7 +79,11 @@ const LoginPage = () => {
               {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
-          <span className="forgot-password">Forgot Password?</span>
+
+          <span className="forgot-password" onClick={() => navigate('/forgot-password')}>
+            Forgot Password?
+          </span>
+
           <span className="create-account" onClick={() => navigate('/registrationPage')}>
             New to platform? <b>Create an account</b>
           </span>
