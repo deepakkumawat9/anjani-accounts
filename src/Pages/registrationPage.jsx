@@ -4,7 +4,7 @@ import { MdEmail, MdPhone, MdDriveFileRenameOutline } from 'react-icons/md';
 import { TbPasswordUser } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import './login.css';
-import { registerUser, verifyOtp, sendOtpToEmail } from '../Api/userApi';
+import { registerUser, verifyOtp } from '../Api/userApi';
 
 const RegistrationPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,33 +24,34 @@ const RegistrationPage = () => {
   const [showOtpPopup, setShowOtpPopup] = useState(false);
   const [otp, setOtp] = useState('');
   const navigate = useNavigate();
+  const [otpError, setOtpError] = useState('');
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // STEP 1: Send OTP without saving user
-  const handleSendOtpOnly = async (e) => {
+  // STEP 1: Register user (sends OTP automatically)
+  const handleRegisterUser = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await sendOtpToEmail(form.email);
-      if (res.status === true) {
+      const res = await registerUser(form);
+      if (res.status === true || res.status === 201) {
         setPopup({
           type: 'success',
-          message: 'OTP sent to your email. Please verify.',
+          message: 'Account created. OTP sent to your email. Please verify.',
         });
         setShowOtpPopup(true);
       } else {
         setPopup({
           type: 'error',
-          message: res.message || 'Failed to send OTP.',
+          message: res.message || 'Registration failed.',
         });
       }
     } catch (err) {
       setPopup({
         type: 'error',
-        message: err.response?.data?.message || 'Error sending OTP.',
+        message: err.response?.data?.message || 'Error during registration.',
       });
     } finally {
       setLoading(false);
@@ -58,42 +59,27 @@ const RegistrationPage = () => {
     }
   };
 
-  // STEP 2: Verify OTP → Register user
+  // STEP 2: Verify OTP only
   const handleOtpVerify = async () => {
     try {
       const res = await verifyOtp({ email: form.email, otp });
 
       if (res.status === true) {
-        const registerRes = await registerUser(form);
-        if (registerRes.status === true || registerRes.status === 201) {
-          setPopup({
-            type: "success",
-            message: "Account created successfully! Redirecting...",
-          });
-          setShowOtpPopup(false);
-          setTimeout(() => {
-            setPopup(null);
-            navigate('/dashboard');
-          }, 2000);
-        } else {
-          setPopup({
-            type: "error",
-            message: registerRes.message || "Registration failed after OTP.",
-          });
-        }
-      } else {
         setPopup({
-          type: "error",
-          message: res.message || "Invalid OTP. Please try again.",
+          type: "success",
+          message: "Account verified successfully! Redirecting...",
         });
+        setShowOtpPopup(false);
+        setOtpError('');
+        setTimeout(() => {
+          setPopup(null);
+          navigate('/dashboard');
+        }, 2000);
+      } else {
+        setOtpError(res.message || "Invalid OTP. Please try again.");
       }
     } catch (err) {
-      setPopup({
-        type: "error",
-        message: err.response?.data?.message || "OTP verification failed.",
-      });
-    } finally {
-      setTimeout(() => setPopup(null), 3000);
+      setOtpError(err.response?.data?.message || "OTP verification failed.");
     }
   };
 
@@ -109,9 +95,8 @@ const RegistrationPage = () => {
         {/* Right */}
         <div className="login-card right registration-right-card">
           <h1 className="login-title">Create Your Account</h1>
-          <form className="login-form form-2col" onSubmit={handleSendOtpOnly}>
+          <form className="login-form form-2col" onSubmit={handleRegisterUser}>
             <div className="form-grid">
-              {/* First Name */}
               <div>
                 <label className="login-label">First Name</label>
                 <div className="input-group">
@@ -127,7 +112,6 @@ const RegistrationPage = () => {
                 </div>
               </div>
 
-              {/* Last Name */}
               <div>
                 <label className="login-label">Last Name</label>
                 <div className="input-group">
@@ -142,7 +126,6 @@ const RegistrationPage = () => {
                 </div>
               </div>
 
-              {/* Email */}
               <div>
                 <label className="login-label">Email</label>
                 <div className="input-group">
@@ -158,7 +141,6 @@ const RegistrationPage = () => {
                 </div>
               </div>
 
-              {/* Mobile */}
               <div>
                 <label className="login-label">Mobile Number</label>
                 <div className="input-group">
@@ -175,7 +157,6 @@ const RegistrationPage = () => {
                 </div>
               </div>
 
-              {/* Username */}
               <div>
                 <label className="login-label">Username</label>
                 <div className="input-group">
@@ -191,7 +172,6 @@ const RegistrationPage = () => {
                 </div>
               </div>
 
-              {/* Password */}
               <div>
                 <label className="login-label">Password</label>
                 <div className="input-group">
@@ -227,7 +207,7 @@ const RegistrationPage = () => {
                 loading
               }
             >
-              {loading ? 'Sending OTP...' : 'Send OTP'}
+              {loading ? 'Registering...' : 'Register'}
             </button>
           </form>
 
@@ -256,7 +236,7 @@ const RegistrationPage = () => {
         </div>
       )}
 
-      {/* OTP Verification Modal */}
+      {/* OTP Modal */}
       {showOtpPopup && (
         <div className="popup-overlay">
           <div className="popup-content">
@@ -266,9 +246,17 @@ const RegistrationPage = () => {
               type="text"
               placeholder="Enter OTP"
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
+              onChange={(e) => {
+                setOtp(e.target.value);
+                setOtpError(''); // Clear error when editing
+              }}
               style={{ margin: "10px 0", padding: "10px", width: "100%" }}
             />
+            {otpError && (
+              <p style={{ color: "red", fontSize: "14px", marginBottom: "10px" }}>
+                {otpError}
+              </p>
+            )}
             <button className="login-btn" onClick={handleOtpVerify} style={{ marginTop: 10 }}>
               Verify OTP
             </button>
@@ -278,6 +266,7 @@ const RegistrationPage = () => {
           </div>
         </div>
       )}
+
     </div>
   );
 };

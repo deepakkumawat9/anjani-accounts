@@ -1,25 +1,32 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import "../App.css";
 import Sidebar from "../Component/sidebar";
-import "bootstrap/dist/css/bootstrap.min.css";
-import { Container, Row, Col, Card } from "react-bootstrap";
-import { FaCalendarWeek, FaPlusCircle, FaSearch } from "react-icons/fa";
-import { Link } from "react-router-dom";
-import { IoCellularSharp } from "react-icons/io5";
-import { FaUserGroup } from "react-icons/fa6";
-import { CiCircleRemove } from "react-icons/ci";
-import CreateAccount from "./createAccount";
+import Navbar from "../Component/navbar";
 import CreateAsset from "./createAsset";
-import { FaRegCheckCircle } from "react-icons/fa";
+import {
+  FaSearch, FaEye, FaEdit, FaTrash, FaUser, FaCheckCircle, FaRegCheckCircle
+} from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { MdAutoDelete } from "react-icons/md";
+import {
+  getAllAssets,
+  updateAssetById,
+  deleteAssetById
+} from "../Api/userApi";
+import "../App.css";
+import "./style.css";
+
+const LIMIT_OPTIONS = [10, 25, 50];
 
 const AssetPage = () => {
-  const [alldata, setAlldata] = useState([]);
-  const [findData, setFindData] = useState([]);
-  const [searchData, setSearchData] = useState("");
+  const [assets, setAssets] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT_OPTIONS[0]);
+
   const [showPopup, setShowPopup] = useState(false);
-  const [viewAsset, setViewAsset] = useState(null);
-  const [editAsset, setEditAsset] = useState(null);
+  const [viewItem, setViewItem] = useState(null);
+  const [editItem, setEditItem] = useState(null);
   const [editFormData, setEditFormData] = useState({
     name: "",
     type: "",
@@ -27,281 +34,182 @@ const AssetPage = () => {
     purchase_date: "",
     description: ""
   });
-  const [deleteAsset, setDeleteAsset] = useState(null);
+  const [deleteItem, setDeleteItem] = useState(null);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
 
-  const services = [
-    {
-      title: "Net Revenue",
-      icon: <IoCellularSharp className="text-success" size={30} />,
-    },
-    {
-      title: "Weekly sales",
-      icon: <FaCalendarWeek className="text-success" size={30} />,
-    },
-    {
-      title: "Total Visitors",
-      icon: <FaUserGroup className="text-success" size={30} />,
-    },
-  ];
-
-  const getAlluser = async () => {
+  const fetchAssets = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3008/account/API/V1/common/details?table=asset"
-      );
-      if (response.status === 200) {
-        setAlldata(response?.data?.data);
-        setFindData(response.data.data);
-      }
-    } catch (error) {
-      console.log(error.message);
+      const res = await getAllAssets(1, 100);
+      setAssets(res?.data || []);
+      setFiltered(res?.data || []);
+    } catch (err) {
+      console.error("Failed to fetch assets:", err);
     }
   };
 
-  useEffect(() => {
-    getAlluser();
-  }, []);
+  useEffect(() => { fetchAssets(); }, []);
 
-  const handleSearch = () => {
-    const filtered = alldata.filter((user) => {
-      const userId = user.user_id;
-      return (
-        (typeof user.name === "string" &&
-          user.name.toLowerCase().includes(searchData.toLowerCase())) ||
-        (typeof user.type === "string" &&
-          user.type.toLowerCase().includes(searchData.toLowerCase())) ||
-        (typeof user.value === "string" &&
-          user.value.toLowerCase().includes(searchData.toLowerCase())) ||
-        (typeof user.purchase_date === "string" &&
-          user.purchase_date
-            .toLowerCase()
-            .includes(searchData.toLowerCase())) ||
-        (typeof user.description === "string" &&
-          user.description
-            .toString()
-            .toLowerCase()
-            .includes(searchData.toLowerCase()))
-      );
-    });
-    setFindData(filtered);
-  };
+  useEffect(() => {
+    if (!search.trim()) return setFiltered(assets);
+    setFiltered(
+      assets.filter(asset =>
+        Object.values(asset).some(val =>
+          String(val).toLowerCase().includes(search.toLowerCase())
+        )
+      )
+    );
+    setCurrentPage(1);
+  }, [search, assets]);
+
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / limit);
+  const paginated = filtered.slice((currentPage - 1) * limit, currentPage * limit);
+  const totalValue = assets.reduce((sum, a) => sum + Number(a.value || 0), 0);
 
   return (
     <>
-      <div className="sales-create">
-        <FaPlusCircle className="icon-sales" />
-        <button className="create-user-btn" onClick={() => setShowPopup(true)}>
-          Add New Asset
-        </button>
-      </div>
+      <Navbar />
       <Sidebar />
-      <div className="sales-card-cont">
-        <Container>
-          <Row className="mt-4">
-            {services.map((service, index) => (
-              <Col md={4} className="mb-4" key={index}>
-                <Card className="p-3 shadow-sm">
-                  <Card.Body>
-                    <h1>{service.icon}</h1>
-                    <Card.Title
-                      style={{ marginLeft: "29%", marginTop: "-24%" }}
-                    >
-                      {service.title}
-                    </Card.Title>
-                    <h2 className="card-h2">$ 30400</h2>
-                    <p style={{ textDecoration: "lighter", marginLeft: "6%" }}>
-                      Increase 12% vs last mounth
-                    </p>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </div>
-      <div
-        style={{ marginLeft: "0.5%", marginTop: "6%" }}
-        className="dashboard-table-container"
-      >
-        {/* Search Bar Section */}
-        <div className="search-container">
-          <div className="search-div">
-            <FaSearch className="search-icon" />
-            <input
-              className="search-input"
-              type="text"
-              placeholder="Search..."
-              value={searchData}
-              onChange={(e) => setSearchData(e.target.value)}
-            />
-          </div>
-          <button onClick={handleSearch} className="search-btn">
-            Search
-          </button>
+      <div className="user-management-container">
+        <div className="header-section"><h2>Asset Management</h2></div>
+
+        <div className="summary-cards">
+          <div className="card total"><FaUser className="icon" /><div><div>Total</div><strong>{assets.length}</strong></div></div>
+          <div className="card active"><FaCheckCircle className="icon" /><div><div>Total Value</div><strong>₹{totalValue}</strong></div></div>
+          <div className="card inactive"><FaUser className="icon" /><div><div>Recently Purchased</div><strong>-</strong></div></div>
         </div>
 
-        <div className="user-table-container">
-          <h1 className="header"></h1>
-          <div className="table-wrapper">
-            <table className="user-table">
-              <thead>
-                <tr>
-                  <th>S.No</th>
-                  <th>Name</th>
-                  <th>Type</th>
-                  <th>Value</th>
-                  <th>Purchase_Date</th>
-                  <th>Description</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {findData?.map((value, i) => (
-                  <tr key={i}>
-                    <td>{i + 1}</td>
-                    <td>{value.name}</td>
-                    <td>{value.type}</td>
-                    <td>{value.value}</td>
-                    <td>{value.purchase_date}</td>
-                    <td>{value.description}</td>
-                    <td className="icon-buttons">
-                      <button className="edit-icon" onClick={() => {
-                        setEditAsset(value);
-                        setEditFormData({ ...value });
-                      }}>
-                        <i className="fa-solid fa-edit"></i>
-                      </button>
-                      <button className="view-icon" onClick={() => setViewAsset(value)}>
-                        <i className="fa-solid fa-eye"></i>
-                      </button>
-                      <button className="delete-icon" onClick={() => setDeleteAsset(value)}>
-                        <i className="fa-solid fa-trash"></i>
-                      </button>
+        <div className="user-topbar-row">
+          <button className="add-user-btn" onClick={() => setShowPopup(true)}>+ Add Asset</button>
+          <div className="user-search-box">
+            <FaSearch />
+            <input type="text" placeholder="Search asset..." value={search} onChange={e => setSearch(e.target.value)} />
+          </div>
+          <select className="user-limit-select" value={limit} onChange={e => { setLimit(Number(e.target.value)); setCurrentPage(1); }}>
+            {LIMIT_OPTIONS.map(l => <option key={l} value={l}>Show {l}</option>)}
+          </select>
+        </div>
 
-                    </td>
-                  </tr>
-                ))}
-                {findData.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan="4"
-                      style={{ textAlign: "center", color: "red" }}
-                    >
-                      No results found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            {editAsset && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setEditAsset(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Edit Asset</h3>
-                  <form onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      await axios.put(
-                        `http://localhost:3008/account/API/V1/common?table=asset&id=${editAsset.id}`,
-                        editFormData
-                      );
-                      await getAlluser();
-                      setEditAsset(null);
-                    } catch {
-                      alert("Failed to update asset");
-                    }
-                  }}>
-                    {["name", "type", "value", "purchase_date", "description"].map((field) => (
-                      <div key={field}>
-                        <label>{field.replace("_", " ").toUpperCase()}</label>
-                        <input
-                          type={field === "value" ? "number" : field === "purchase_date" ? "date" : "text"}
-                          value={editFormData[field]}
-                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
-                          required
-                        />
-                      </div>
-                    ))}
-                    <button type="submit">Save Changes</button>
-                  </form>
-                </div>
-              </div>
-            )}
-            {viewAsset && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setViewAsset(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Asset Details</h3>
-                  <p><strong>Name:</strong> {viewAsset.name}</p>
-                  <p><strong>Type:</strong> {viewAsset.type}</p>
-                  <p><strong>Value:</strong> {viewAsset.value}</p>
-                  <p><strong>Purchase Date:</strong> {viewAsset.purchase_date}</p>
-                  <p><strong>Description:</strong> {viewAsset.description}</p>
-                </div>
-              </div>
-            )}
-            {deleteAsset && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setDeleteAsset(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3>Confirm Delete</h3>
-                  <p>Are you sure you want to delete asset <strong>{deleteAsset.name}</strong>?</p>
-                  <button onClick={() => setDeleteAsset(null)}>Cancel</button>
-                  <button onClick={async () => {
-                    try {
-                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=asset&id=${deleteAsset.id}`);
-                      await getAlluser();
-                      setDeleteAsset(null);
-                      setShowDeletePopup(true);
-                    } catch {
-                      alert("Failed to delete asset");
-                    }
-                  }}>Yes, Delete</button>
-                </div>
-              </div>
-            )}
-            {showDeletePopup && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create" style={{ textAlign: "center" }}>
-                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
-                  <h3>Successfully Deleted</h3>
-                  <p>Asset has been deleted.</p>
-                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
-                </div>
-              </div>
-            )}
-            {showPopup && (
-              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
-                <div
-                  className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                  >
-                    <CiCircleRemove />
-                  </button>
-                  <CreateAsset
-                    onUserCreated={() => {
-                      setShowPopup(false);
-                      getAlluser();
-                    }}
+        <div className="table-wrapper">
+          <table className="user-table">
+            <thead>
+              <tr><th>S.No</th><th>Name</th><th>Type</th><th>Value</th><th>Purchase Date</th><th>Description</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {paginated.length > 0 ? paginated.map((a, i) => (
+                <tr key={a.id}>
+                  <td>{(currentPage - 1) * limit + i + 1}</td>
+                  <td>{a.name}</td>
+                  <td>{a.type}</td>
+                  <td>{a.value}</td>
+                  <td>{a.purchase_date}</td>
+                  <td>{a.description}</td>
+                  <td className="actions">
+                    <FaEye className="icon" onClick={() => setViewItem(a)} />
+                    <FaEdit className="icon" onClick={() => { setEditItem(a); setEditFormData({ ...a }); }} />
+                    <FaTrash className="icon" onClick={() => setDeleteItem(a)} />
+                  </td>
+                </tr>
+              )) : <tr><td colSpan="7" style={{ textAlign: "center", color: "red" }}>No data found</td></tr>}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pagination">
+          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>Prev</button>
+          <span>Page {currentPage} of {totalPages}</span>
+          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>Next</button>
+        </div>
+      </div>
+
+      {viewItem && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setViewItem(null)} className="popup-close-icon"><CiCircleRemove /></button>
+            <h3><FaEye /> Asset Details</h3>
+            <p><strong>Name:</strong> {viewItem.name}</p>
+            <p><strong>Type:</strong> {viewItem.type}</p>
+            <p><strong>Value:</strong> {viewItem.value}</p>
+            <p><strong>Purchase Date:</strong> {viewItem.purchase_date}</p>
+            <p><strong>Description:</strong> {viewItem.description}</p>
+          </div>
+        </div>
+      )}
+
+      {editItem && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <div className="popup-header">
+              <h3><FaEdit /> Edit Asset</h3>
+              <button onClick={() => setEditItem(null)} className="popup-close-icon"><CiCircleRemove /></button>
+            </div>
+            <form className="popup-form" onSubmit={async e => {
+              e.preventDefault();
+              try {
+                await updateAssetById(editItem.id, editFormData);
+                setEditItem(null);
+                fetchAssets();
+              } catch {
+                alert("Update failed");
+              }
+            }}>
+              {Object.keys(editFormData).map(field => (
+                <div key={field}>
+                  <label>{field.toUpperCase()}</label>
+                  <input
+                    type={field === "value" ? "number" : field.includes("date") ? "date" : "text"}
+                    value={editFormData[field] || ""}
+                    onChange={e => setEditFormData({ ...editFormData, [field]: e.target.value })}
+                    required
                   />
                 </div>
-              </div>
-            )}
-
+              ))}
+              <button type="submit" className="popup-submit-btn">Save Changes</button>
+            </form>
           </div>
         </div>
-      </div>
+      )}
+
+      {deleteItem && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <h3><MdAutoDelete /> Confirm Delete</h3>
+            <p>Are you sure you want to delete <strong>{deleteItem.name}</strong>?</p>
+            <div className="modal-btn-row">
+              <button onClick={() => setDeleteItem(null)} className="cancel-btn">Cancel</button>
+              <button className="delete-confirm" onClick={async () => {
+                try {
+                  await deleteAssetById(deleteItem.id);
+                  fetchAssets();
+                  setDeleteItem(null);
+                  setShowDeletePopup(true);
+                } catch {
+                  alert("Failed to delete.");
+                }
+              }}>Yes, Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeletePopup && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: 40 }} />
+            <h3>Successfully Deleted</h3>
+            <button className="popup-submit-btn" onClick={() => setShowDeletePopup(false)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {showPopup && (
+        <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
+          <div className="popup-content-box" onClick={e => e.stopPropagation()}>
+            <button onClick={() => setShowPopup(false)} className="popup-close-icon"><CiCircleRemove /></button>
+            <CreateAsset onUserCreated={async () => { await fetchAssets(); setShowPopup(false); }} />
+          </div>
+        </div>
+      )}
     </>
   );
 };

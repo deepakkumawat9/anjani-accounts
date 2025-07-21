@@ -4,70 +4,80 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { MdEmail } from 'react-icons/md';
 import { TbPasswordUser } from 'react-icons/tb';
-import { sendOtpToEmail, verifyOtp, resetPassword } from '../Api/userApi';
+import { sendOtpToEmail, verifyOtp } from '../Api/userApi';
 
 const ForgotPasswordPage = () => {
     const [step, setStep] = useState('email'); // email → otp → reset
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
     const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const navigate = useNavigate();
 
-    // Send OTP
+    // STEP 1: Send OTP to email
     const handleSendOtp = async () => {
         try {
             const res = await sendOtpToEmail(email);
             if (res.status === true) {
-                alert("OTP sent to your email.");
+                alert("✅ OTP sent to your email.");
                 setStep('otp');
             } else {
-                alert(res.message || "Failed to send OTP");
+                alert(res.message || "❌ Failed to send OTP");
             }
         } catch (err) {
-            alert("Error sending OTP");
+            alert(err.response?.data?.message || "❌ Error sending OTP");
         }
     };
 
-    // Verify OTP
+    // STEP 2: Verify OTP (just send otp only)
     const handleVerifyOtp = async () => {
         try {
-            const res = await verifyOtp({ email, otp });
+            const res = await verifyOtp({ otp });
             if (res.status === true) {
-                alert("OTP verified. Please set new password.");
+                alert("✅ OTP verified. Set your new password.");
                 setStep('reset');
             } else {
-                alert(res.message || "Invalid OTP");
+                alert(res.message || "❌ Invalid OTP");
             }
         } catch (err) {
-            alert("Error verifying OTP");
+            alert(err.response?.data?.message || "❌ Error verifying OTP");
         }
     };
 
-    // Reset Password
+    // STEP 3: Reset Password (POST to /reset-password/:email)
     const handleResetPassword = async () => {
+        if (newPassword !== confirmPassword) {
+            alert("❌ Passwords do not match");
+            return;
+        }
         try {
-            const res = await resetPassword({ email, newPassword });
-            if (res.status === true) {
-                alert("Password reset successfully!");
+            const res = await axios.post(
+                `http://localhost:3008/account/api/v1/user/reset-password/${email}`,
+                {
+                    newPassword,
+                    confirmPassword,
+                }
+            );
+
+            if (res.data.status === true) {
+                alert("✅ Password reset successfully!");
                 navigate('/');
             } else {
-                alert(res.message || "Failed to reset password");
+                alert(res.data.message || "❌ Failed to reset password");
             }
         } catch (err) {
-            alert("Error resetting password");
+            alert(err.response?.data?.message || "❌ Error resetting password");
         }
     };
 
     return (
         <div className="login-bg">
             <div className="login-container">
-                {/* Left */}
                 <div className="login-card left">
                     <img src="/loginimage.png" alt="Logo" className="login-logo" />
                     <h2>Reset Your Password</h2>
                 </div>
 
-                {/* Right */}
                 <div className="login-card right">
                     <h1 className="login-title">Forgot Password</h1>
 
@@ -106,7 +116,7 @@ const ForgotPasswordPage = () => {
                         </form>
                     )}
 
-                    {/* Step 3: Enter New Password */}
+                    {/* Step 3: Reset Password */}
                     {step === 'reset' && (
                         <form className="login-form" onSubmit={e => { e.preventDefault(); handleResetPassword(); }}>
                             <label className="login-label">New Password</label>
@@ -120,6 +130,19 @@ const ForgotPasswordPage = () => {
                                     required
                                 />
                             </div>
+
+                            <label className="login-label">Confirm Password</label>
+                            <div className="input-group">
+                                <TbPasswordUser className="input-icon" />
+                                <input
+                                    type="password"
+                                    placeholder="Confirm new password"
+                                    value={confirmPassword}
+                                    onChange={e => setConfirmPassword(e.target.value)}
+                                    required
+                                />
+                            </div>
+
                             <button type="submit" className="login-btn">Reset Password</button>
                         </form>
                     )}
