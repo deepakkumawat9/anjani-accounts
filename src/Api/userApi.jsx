@@ -12,6 +12,10 @@ export const updateCustomerById = (id, data) =>
         data,
     });
 
+export const getCompanyProfile = async () => {
+    const response = await request(`${API_BASE_URL}/profile/details`);
+    return response?.data?.data || response?.data;
+};
 
 export const deleteCustomerById = (id) =>
     request(`${API_BASE_URL}/customer/${id}`, {
@@ -391,7 +395,43 @@ export const getAllBudgets = (page = 1, limit = 100) =>
 
 
 export const updateBudgetById = (id, data) =>
-    request(`${API_BASE_URL}/budget/${id}`, { method: "PATCH", data });
+    request(`${API_BASE_URL}/budget/${id}`, {
+        method: "PATCH",
+        data
+    });
 
 export const deleteBudgetById = (id) =>
-    request(`${API_BASE_URL}/budget/${id}`, { method: "DELETE" });
+    request(`${API_BASE_URL}/budget/${id}`, {
+        method: "DELETE"
+    });
+
+
+
+// GET all products
+export const getProducts = async () => {
+    const res = await request(`${API_BASE_URL}/product/details`);
+    return res?.data;
+};
+
+// CREATE product
+export const createProduct = async (data) => {
+    return await request(`${API_BASE_URL}/product/`, {
+        method: "POST",
+        data,
+    });
+};
+
+// UPDATE product
+export const updateProduct = async (id, data) => {
+    return await request(`${API_BASE_URL}/product/${id}`, {
+        method: "PUT",
+        data,
+    });
+};
+
+// DELETE product
+export const deleteProduct = async (id) => {
+    return await request(`${API_BASE_URL}/product/${id}`, {
+        method: "DELETE",
+    });
+};

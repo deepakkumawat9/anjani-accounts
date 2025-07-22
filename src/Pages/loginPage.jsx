@@ -19,8 +19,9 @@ const LoginPage = () => {
     try {
       const response = await loginUser({ username, password });
       if (response.status === true) {
-        localStorage.setItem('loggedInUser', JSON.stringify(response.data));
-        localStorage.setItem('authToken', response.token);
+        sessionStorage.setItem('loggedInUser', JSON.stringify(response.data));
+        sessionStorage.setItem('authToken', response.token);
+
         setTimeout(() => navigate('/dashboard'), 100);
       } else {
         alert('Login failed: ' + (response.message || 'Unknown error'));

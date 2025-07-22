@@ -53,7 +53,7 @@ const AccountingSoftware = () => {
   const navigate = useNavigate();
 
   const handleRegister = () => navigate("/registrationPage");
-  const handleLogin = () => navigate("/loginPage");
+  const handleLogin = () => navigate("/login");
 
   return (
     <div className="accounting-landing-root">

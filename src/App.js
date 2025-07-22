@@ -1,7 +1,8 @@
 import "./App.css";
+import ProtectedRoute from "./protectedRrouts/protectedRoute";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RegistrationPage from "./Pages/registrationPage";
-import LoginPage from "./Pages/loginPage";
+import Login from "./Pages/loginPage";
 import Dashboard from "./Pages/dashboard";
 import AccountPage from "./Pages/accounts";
 import SalesPage from "./Pages/sales";
@@ -116,6 +117,9 @@ import SettingView from "./ViewPage/settingView";
 import SettingDelete from "./DeletePage/settingDelete";
 import SettingEdit from "./EditPage/settingEdit";
 import ForgotPasswordPage from "./Pages/ForgetPasswordPage";
+import ProfilePage from "./Component/AcountProfile";
+import ProductPage from "./Pages/products"; // import at the top
+
 function App() {
   return (
     <div className="App">
@@ -123,11 +127,17 @@ function App() {
         <Routes>
           <Route path="/" element={<AccountingSoftware />} />
           <Route path="/registrationPage" element={<RegistrationPage />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/product" element={<ProductPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/users" element={<UserPage />} />
           <Route path="/asset" element={<AssetPage />} />
           <Route path="/auditTrail" element={<AuditTrailPage />} />
-          <Route path="/loginPage" element={<LoginPage />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/voucher" element={<VoucherPage />} />
           <Route path="/vendor" element={<VendorPage />} />

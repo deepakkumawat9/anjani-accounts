@@ -606,3 +606,91 @@
     background: #fafbfc;
     padding: 0 16px;
 }
+
+.popup-input {
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid #b7bdca;
+    font-size: 0.99rem;
+    background: #f8fafc;
+    color: #212735;
+    margin-bottom: 17px;
+    width: 100%;
+}
+
+
+/* PROFILE PAGE LAYOUT */
+.main-container {
+    margin-left: 250px;
+    padding: 40px;
+    background-color: #eaeaea;
+    min-height: 100vh;
+    color: white;
+}
+
+/* Card Box */
+.profile-card {
+    background: #142942;
+    padding: 30px;
+    border-radius: 16px;
+    max-width: 960px;
+    margin: auto;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+}
+
+/* Header */
+.profile-heading {
+    text-align: center;
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 24px;
+}
+
+/* Grid Layout */
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 24px;
+}
+
+/* Grid Labels */
+.profile-grid label {
+    font-weight: 600;
+    color: #90caf9;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+}
+
+/* Grid Text */
+.profile-grid p {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* Loading text */
+.loading {
+    text-align: center;
+    color: white;
+    padding: 20px;
+}
+
+/* Responsive */
+@media screen and (max-width: 992px) {
+    .profile-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
