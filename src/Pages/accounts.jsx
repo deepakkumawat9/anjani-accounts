@@ -29,17 +29,19 @@ const AccountPage = () => {
   // Fetch all accounts
   const fetchAccounts = async () => {
     try {
-      const res = await getAllAccounts();
+      const res = await getAllAccounts(currentPage, limit);
       setAccounts(res?.data || []);
       setFilteredAccounts(res?.data || []);
     } catch (error) {
+      console.error("API Error:", error.response?.data || error.message);
       setAccounts([]);
       setFilteredAccounts([]);
-      console.error("Failed to fetch accounts:", error);
     }
   };
 
-  useEffect(() => { fetchAccounts(); }, []);
+
+  useEffect(() => { fetchAccounts(); }, [currentPage, limit]);
+
 
   useEffect(() => {
     if (search.trim() === "") setFilteredAccounts(accounts);
@@ -198,47 +200,110 @@ const AccountPage = () => {
       {/* Edit Modal */}
       {editAccount && (
         <div className="popup-overlay-create">
-          <div className="popup-content-box">
-            <button onClick={() => setEditAccount(null)} className="popup-close-icon">
-              <CiCircleRemove />
-            </button>
-            <h3><FaEdit /> Edit Account</h3>
-            <form className="popup-form" onSubmit={async e => {
-              e.preventDefault();
-              try {
-                await updateAccountById(editAccount.id, editFormData);
-                setEditAccount(null);
-                fetchAccounts();
-              } catch {
-                alert("Failed to update.");
-              }
-            }}>
-              <label>Name</label>
-              <input
-                type="text"
-                value={editFormData.name}
-                onChange={e => setEditFormData({ ...editFormData, name: e.target.value })}
-                required
-              />
-              <label>Type</label>
-              <input
-                type="text"
-                value={editFormData.type}
-                onChange={e => setEditFormData({ ...editFormData, type: e.target.value })}
-                required
-              />
-              <label>Balance</label>
-              <input
-                type="number"
-                value={editFormData.balence}
-                onChange={e => setEditFormData({ ...editFormData, balence: e.target.value })}
-                required
-              />
-              <button type="submit" className="popup-submit-btn">Save Changes</button>
+          <div
+            className="popup-content-box"
+            style={{
+              backgroundColor: "#f3f3f3",
+              padding: 0,
+              maxWidth: "900px",
+              width: "100%",
+              borderRadius: "10px",
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                background: "#fff",
+                padding: "15px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <h3 style={{ margin: 0 }}>
+                <FaEdit style={{ marginRight: "8px" }} />
+                Edit Account
+              </h3>
+              <button
+                onClick={() => setEditAccount(null)}
+                className="popup-close-icon"
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  fontSize: "20px",
+                  color: "red",
+                  cursor: "pointer",
+                }}
+              >
+                <CiCircleRemove />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form
+              className="popup-form"
+              onSubmit={async e => {
+                e.preventDefault();
+                try {
+                  await updateAccountById(editAccount.id, editFormData);
+                  setEditAccount(null);
+                  fetchAccounts();
+                } catch {
+                  alert("Failed to update.");
+                }
+              }}
+              style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr 1fr",
+                  gap: "20px",
+                }}
+              >
+                <div>
+                  <label>Name</label>
+                  <input
+                    type="text"
+                    value={editFormData.name}
+                    onChange={e => setEditFormData({ ...editFormData, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Type</label>
+                  <input
+                    type="text"
+                    value={editFormData.type}
+                    onChange={e => setEditFormData({ ...editFormData, type: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Balance</label>
+                  <input
+                    type="number"
+                    value={editFormData.balence}
+                    onChange={e => setEditFormData({ ...editFormData, balence: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="popup-submit-btn"
+                style={{ marginTop: "30px" }}
+              >
+                Save Changes
+              </button>
             </form>
           </div>
         </div>
       )}
+
 
       {/* Delete Modal */}
       {deleteAccount && (

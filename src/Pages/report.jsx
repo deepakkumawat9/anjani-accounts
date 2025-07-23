@@ -1,290 +1,198 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import "../App.css";
+import "./style.css";
 import Sidebar from "../Component/sidebar";
-import "bootstrap/dist/css/bootstrap.min.css";
-import { Container, Row, Col, Card } from "react-bootstrap";
-import { FaCalendarWeek, FaPlusCircle, FaSearch } from "react-icons/fa";
-import { IoCellularSharp } from "react-icons/io5";
-import { FaUserGroup } from "react-icons/fa6";
+import Navbar from "../Component/navbar";
+import {
+  FaSearch, FaEye,
+} from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
-import { Link } from "react-router-dom";
-import CreateReport from "./createReport";
-import { FaRegCheckCircle } from "react-icons/fa";
+import {
+  getSalesReport,
+  getPurchaseReport
+} from "../Api/userApi";
+
+const LIMIT_OPTIONS = [10, 25, 50];
 
 const ReportPage = () => {
-  const [alldata, setAlldata] = useState([]);
-  const [findData, setFindData] = useState([]);
-  const [searchData, setSearchData] = useState("");
-  const [showPopup, setShowPopup] = useState(false);
+  const [reportType, setReportType] = useState("purchase");
+  const [startDate, setStartDate] = useState("2025-07-01");
+  const [endDate, setEndDate] = useState("2025-07-31");
+
+  const [reports, setReports] = useState([]);
+  const [filteredReports, setFilteredReports] = useState([]);
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT_OPTIONS[0]);
   const [viewReport, setViewReport] = useState(null);
-  const [editReport, setEditReport] = useState(null);
-  const [editFormData, setEditFormData] = useState({
-    type: "",
-    start_date: "",
-    end_date: "",
-    generated_at: "",
-    data: ""
-  });
-  const [deleteReport, setDeleteReport] = useState(null);
-  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
-  const services = [
-    {
-      title: "Net Revenue",
-      icon: <IoCellularSharp className="text-success" size={30} />,
-    },
-    {
-      title: "Weekly sales",
-      icon: <FaCalendarWeek className="text-success" size={30} />,
-    },
-    {
-      title: "Total Visitors",
-      icon: <FaUserGroup className="text-success" size={30} />,
-    },
-  ];
-
-  const getAlluser = async () => {
+  const fetchReports = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3008/account/API/V1/common/details?table=report"
-      );
-      if (response.status === 200) {
-        setAlldata(response?.data?.data);
-        setFindData(response.data.data);
+      const res = reportType === "purchase"
+        ? await getPurchaseReport(startDate, endDate)
+        : await getSalesReport(startDate, endDate);
+
+      if (res.status) {
+        setReports(res.data || []);
+        setFilteredReports(res.data || []);
+      } else {
+        setReports([]);
+        setFilteredReports([]);
       }
-    } catch (error) {
-      console.log(error.message);
+    } catch (err) {
+      console.error("Failed to fetch reports:", err);
+      setReports([]);
+      setFilteredReports([]);
     }
   };
 
   useEffect(() => {
-    getAlluser();
+    fetchReports();
   }, []);
 
-  const handleSearch = () => {
-    const filtered = alldata.filter(user =>
-      String(user.type).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.start_date).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.end_date).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.generated_at).toLowerCase().includes(searchData.toLowerCase()) ||
-      String(user.data).toLowerCase().includes(searchData.toLowerCase())
+  useEffect(() => {
+    if (!search.trim()) return setFilteredReports(reports);
+    setFilteredReports(
+      reports.filter(r =>
+        Object.values(r).some(val =>
+          String(val).toLowerCase().includes(search.toLowerCase())
+        )
+      )
     );
-    setFindData(filtered);
-  };
+    setCurrentPage(1);
+  }, [search, reports]);
+
+  const total = filteredReports.length;
+  const totalPages = Math.ceil(total / limit) || 1;
+  const paginatedReports = filteredReports.slice((currentPage - 1) * limit, currentPage * limit);
 
   return (
     <>
-      <div className="sales-create">
-        <FaPlusCircle className="icon-sales" />
-        <button className="create-user-btn" onClick={() => setShowPopup(true)}>
-          Add New Report
-        </button>
-      </div>
+      <Navbar />
       <Sidebar />
-      <div className="sales-card-cont">
-        <Container>
-          <Row className="mt-4">
-            {services.map((service, index) => (
-              <Col md={4} className="mb-4" key={index}>
-                <Card className="p-3 shadow-sm">
-                  <Card.Body>
-                    <h1>{service.icon}</h1>
-                    <Card.Title
-                      style={{ marginLeft: "29%", marginTop: "-24%" }}
-                    >
-                      {service.title}
-                    </Card.Title>
-                    <h2 className="card-h2">$ 30400</h2>
-                    <p style={{ textDecoration: "lighter", marginLeft: "6%" }}>
-                      Increase 12% vs last mounth
-                    </p>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </div>
-      <div
-        style={{ marginLeft: "0.5%", marginTop: "6%" }}
-        className="dashboard-table-container"
-      >
-        {/* Search Bar Section */}
-        <div className="search-container">
-          <div className="search-div">
-            <FaSearch className="search-icon" />
-            <input
-              className="search-input"
-              type="text"
-              placeholder="Search..."
-              value={searchData}
-              onChange={(e) => setSearchData(e.target.value)}
-            />
-          </div>
-          <button onClick={handleSearch} className="search-btn">
-            Search
+      <div className="user-management-container">
+        <div className="header-section">
+          <h2>Report Management</h2>
+        </div>
+
+        {/* Filter Row */}
+        <div className="report-filter-row">
+          <select
+            value={reportType}
+            onChange={e => setReportType(e.target.value)}
+          >
+            <option value="purchase">Purchase</option>
+            <option value="sales">Sales</option>
+          </select>
+          <input
+            type="date"
+            value={startDate}
+            onChange={e => setStartDate(e.target.value)}
+          />
+          <input
+            type="date"
+            value={endDate}
+            onChange={e => setEndDate(e.target.value)}
+          />
+          <button onClick={fetchReports} className="add-user-btn">
+            Fetch
           </button>
         </div>
 
-        <div className="user-table-container">
-          <h1 className="header"></h1>
-          <div className="table-wrapper">
-            <table className="user-table">
-              <thead>
-                <tr>
-                  <th>S.No</th>
-                  <th>type</th>
-                  <th>Start_Date</th>
-                  <th>End_Date</th>
-                  <th>Generated_At</th>
-                  <th>data</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {findData?.map((value, i) => (
-                  <tr key={i}>
-                    <td>{i + 1}</td>
-                    <td>{value.type}</td>
-                    <td>{value.start_date}</td>
-                    <td>{value.end_date}</td>
-                    <td>{value.generated_at}</td>
-                    <td>{value.data}</td>
-                    <td className="icon-buttons">
-                      <button className="edit-icon" onClick={() => {
-                        setEditReport(value);
-                        setEditFormData({ ...value });
-                      }}>
-                        <i className="fa-solid fa-edit"></i>
-                      </button>
-                      <button className="view-icon" onClick={() => setViewReport(value)}>
-                        <i className="fa-solid fa-eye"></i>
-                      </button>
-                      <button className="delete-icon" onClick={() => setDeleteReport(value)}>
-                        <i className="fa-solid fa-trash"></i>
-                      </button>
-
-                    </td>
-                  </tr>
-                ))}
-                {findData.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan="4"
-                      style={{ textAlign: "center", color: "red" }}
-                    >
-                      No results found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            {editReport && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setEditReport(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Edit Report</h3>
-                  <form onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      await axios.put(
-                        `http://localhost:3008/account/API/V1/common?table=report&id=${editReport.id}`,
-                        editFormData
-                      );
-                      await getAlluser();
-                      setEditReport(null);
-                    } catch {
-                      alert("Failed to update report");
-                    }
-                  }}>
-                    {["type", "start_date", "end_date", "generated_at", "data"].map((field) => (
-                      <div key={field}>
-                        <label>{field.replace("_", " ").toUpperCase()}</label>
-                        <input
-                          type={field.includes("date") || field === "generated_at" ? "date" : "text"}
-                          value={editFormData[field]}
-                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
-                          required
-                        />
-                      </div>
-                    ))}
-                    <button type="submit">Save Changes</button>
-                  </form>
-                </div>
-              </div>
-            )}
-            {viewReport && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setViewReport(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Report Details</h3>
-                  <p><strong>Type:</strong> {viewReport.type}</p>
-                  <p><strong>Start Date:</strong> {viewReport.start_date}</p>
-                  <p><strong>End Date:</strong> {viewReport.end_date}</p>
-                  <p><strong>Generated At:</strong> {viewReport.generated_at}</p>
-                  <p><strong>Data:</strong> {viewReport.data}</p>
-                </div>
-              </div>
-            )}
-            {deleteReport && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setDeleteReport(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3>Confirm Delete</h3>
-                  <p>Are you sure you want to delete the report <strong>{deleteReport.type}</strong>?</p>
-                  <button onClick={() => setDeleteReport(null)}>Cancel</button>
-                  <button onClick={async () => {
-                    try {
-                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=report&id=${deleteReport.id}`);
-                      await getAlluser();
-                      setDeleteReport(null);
-                      setShowDeletePopup(true);
-                    } catch {
-                      alert("Failed to delete report");
-                    }
-                  }}>Yes, Delete</button>
-                </div>
-              </div>
-            )}
-            {showDeletePopup && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create" style={{ textAlign: "center" }}>
-                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
-                  <h3>Successfully Deleted</h3>
-                  <p>Report has been deleted.</p>
-                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
-                </div>
-              </div>
-            )}
-            {showPopup && (
-              <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
-                <div
-                  className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button className="popup-close-create" onClick={() => setShowPopup(false)}>
-                    <CiCircleRemove />
-                  </button>
-                  <CreateReport
-                    onUserCreated={() => {
-                      setShowPopup(false);
-                      getAlluser();
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
+        {/* Search + Limit Row */}
+        <div className="report-search-row">
+          <div className="report-search-box">
+            <FaSearch />
+            <input
+              type="text"
+              placeholder="Search report"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
           </div>
+          <select
+            className="report-limit-select"
+            value={limit}
+            onChange={e => {
+              setLimit(Number(e.target.value));
+              setCurrentPage(1);
+            }}
+          >
+            {LIMIT_OPTIONS.map(l => (
+              <option key={l} value={l}>Show {l}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Table */}
+        <div className="table-wrapper">
+          <table className="user-table">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Company</th>
+                <th style={{ textAlign: "center" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginatedReports.length > 0 ? (
+                paginatedReports.map((r, i) => (
+                  <tr key={r.id}>
+                    <td>{(currentPage - 1) * limit + i + 1}</td>
+                    <td>{r.productName}</td>
+                    <td>{r.quantity}</td>
+                    <td>{r.price}</td>
+                    <td>{r.totalAmount}</td>
+                    <td>{reportType === "sales" ? r.saleDate?.slice(0, 10) : r.createdAt?.slice(0, 10)}</td>
+                    <td>{r.company?.name}</td>
+                    <td className="actions">
+                      <FaEye onClick={() => setViewReport(r)} className="icon" />
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="8" style={{ textAlign: "center", color: "red" }}>No reports found</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="pagination">
+          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))}>
+            Prev
+          </button>
+          <span>Page {currentPage} of {totalPages}</span>
+          <button disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage(p => p + 1)}>
+            Next
+          </button>
         </div>
       </div>
+
+      {/* View Modal */}
+      {viewReport && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setViewReport(null)} className="popup-close-icon">
+              <CiCircleRemove />
+            </button>
+            <h3><FaEye /> Report Details</h3>
+            <p><strong>Product:</strong> {viewReport.productName}</p>
+            <p><strong>Quantity:</strong> {viewReport.quantity}</p>
+            <p><strong>Price:</strong> {viewReport.price}</p>
+            <p><strong>Total:</strong> {viewReport.totalAmount}</p>
+            <p><strong>Date:</strong> {reportType === "sales" ? viewReport.saleDate?.slice(0, 10) : viewReport.createdAt?.slice(0, 10)}</p>
+            <p><strong>Company:</strong> {viewReport.company?.name}</p>
+          </div>
+        </div>
+      )}
     </>
   );
 };

@@ -1,15 +1,21 @@
 // src/Api/customerApi.jsx
 import request from "./request";
 import { API_BASE_URL } from "./const";
+import DirectDelete from "../DeletePage/directDelete";
 
 export const getAllCustomers = () =>
     request(`${API_BASE_URL}/customer/details?page=1&limit=100`);
 
 export const updateCustomerById = (id, data) =>
-    request(`${API_BASE_URL}/common?table=customer&id=${id}`, {
-        method: "PUT",
+    request(`${API_BASE_URL}/customer/${id}`, {
+        method: "PATCH",
         data,
     });
+
+export const getCompanyProfile = async () => {
+    const response = await request(`${API_BASE_URL}/profile/details`);
+    return response?.data?.data || response?.data;
+};
 
 export const deleteCustomerById = (id) =>
     request(`${API_BASE_URL}/customer/${id}`, {
@@ -134,18 +140,21 @@ export const createAuditTrail = (data) =>
     });
 // Update a user by id
 export const updateUserById = (id, data) =>
-    request(`${API_BASE_URL}/common?table=user&id=${id}`, {
-        method: "PUT",
+    request(`${API_BASE_URL}/user/${id}`, {
+        method: "PATCH",
         data,
     });
 
-// Delete a user by id
 export const deleteUserById = (id) =>
-    request(`${API_BASE_URL}/common?table=user&id=${id}`, {
+    request(`${API_BASE_URL}/user/${id}`, {
         method: "DELETE",
     });
-export const getAllUsers = (page = 1, limit = 25) =>
-    request(`${API_BASE_URL}/user/details?page=${page}&limit=${limit}`);
+
+
+export const getAllUsers = (page = 1, limit = 100) =>
+    request(`${API_BASE_URL}/user/details?page=${page}&limit=${limit}`, {
+        method: "GET",
+    });
 
 
 // Client
@@ -154,7 +163,7 @@ export const getAllClients = (page = 1, limit = 100) =>
 
 export const updateClientById = (id, data) =>
     request(`${API_BASE_URL}/client/${id}`, {
-        method: "PUT",
+        method: "PATCH",
         data,
     });
 
@@ -162,14 +171,19 @@ export const deleteClientById = id =>
     request(`${API_BASE_URL}/client/${id}`, {
         method: "DELETE",
     });
-export const getAllAccounts = () =>
-    request(`${API_BASE_URL}/account/details?limit=100`);
+export const getAllAccounts = (page = 1, limit = 8) =>
+    request(`${API_BASE_URL}/accounts/details?page=${page}&limit=${limit}`);
 
 export const updateAccountById = (id, data) =>
-    request(`${API_BASE_URL}/account/${id}`, { method: "PUT", data });
+    request(`${API_BASE_URL}/accounts/${id}`, {
+        method: "PATCH",
+        data,
+    });
 
-export const deleteAccountById = (id) =>
-    request(`${API_BASE_URL}/account/${id}`, { method: "DELETE" });
+export const deleteAccountById = id =>
+    request(`${API_BASE_URL}/accounts/${id}`, {
+        method: "DELETE",
+    });
 
 
 // transaction
@@ -177,7 +191,7 @@ export const getAllTransactions = () =>
     request(`${API_BASE_URL}/transaction/details?limit=100`);
 
 export const updateTransactionById = (id, data) =>
-    request(`${API_BASE_URL}/transaction/${id}`, { method: "PUT", data });
+    request(`${API_BASE_URL}/transaction/${id}`, { method: "PATCH", data });
 
 export const deleteTransactionById = id =>
     request(`${API_BASE_URL}/transaction/${id}`, { method: "DELETE" });
@@ -187,7 +201,7 @@ export const getAllInvoices = () =>
     request(`${API_BASE_URL}/invoice/details?limit=100`);
 
 export const updateInvoiceById = (id, data) =>
-    request(`${API_BASE_URL}/invoice/${id}`, { method: "PUT", data });
+    request(`${API_BASE_URL}/invoice/${id}`, { method: "PATCH", data });
 
 export const deleteInvoiceById = id =>
     request(`${API_BASE_URL}/invoice/${id}`, { method: "DELETE" });
@@ -197,7 +211,7 @@ export const getAllPayments = () =>
     request(`${API_BASE_URL}/payment/details?limit=100`);
 
 export const updatePaymentById = (id, data) =>
-    request(`${API_BASE_URL}/payment/${id}`, { method: "PUT", data });
+    request(`${API_BASE_URL}/payment/${id}`, { method: "PATCH", data });
 
 export const deletePaymentById = id =>
     request(`${API_BASE_URL}/payment/${id}`, { method: "DELETE" });
@@ -207,7 +221,7 @@ export const getAllJournalEntries = () =>
     request(`${API_BASE_URL}/journalEntry/details?limit=100`);
 
 export const updateJournalEntryById = (id, data) =>
-    request(`${API_BASE_URL}/journalEntry/${id}`, { method: "PUT", data });
+    request(`${API_BASE_URL}/journalEntry/${id}`, { method: "PATCH", data });
 
 export const deleteJournalEntryById = id =>
     request(`${API_BASE_URL}/journalEntry/${id}`, { method: "DELETE" });
@@ -218,7 +232,206 @@ export const getAllSales = () =>
     request(`${API_BASE_URL}/sale/details?limit=100`);
 
 export const updateSaleById = (id, data) =>
-    request(`${API_BASE_URL}/sale/${id}`, { method: "PUT", data });
+    request(`${API_BASE_URL}/sale/${id}`, { method: "PATCH", data });
 
 export const deleteSaleById = (id) =>
     request(`${API_BASE_URL}/sale/${id}`, { method: "DELETE" });
+
+// login
+export const loginUser = ({ username, password }) =>
+    request(`${API_BASE_URL}/user/login`, {
+        method: "POST",
+        data: { username, password }
+    });
+
+export const registerUser = (data) =>
+    request(`${API_BASE_URL}/user`, {
+        method: "POST",
+        data,
+    });
+// Forgot Password: Send OTP
+export const sendOtpToEmail = (email) =>
+    request(`${API_BASE_URL}/user/send-reset-otp`, {
+        method: "POST",
+        data: { email },
+    });
+
+// STEP 2: Verify OTP
+export const verifyOtp = ({ email, otp }) =>
+    request(`${API_BASE_URL}/user/verify-otp`, {
+        method: "POST",
+        data: { email, otp },
+    });
+
+// Forgot Password: Reset Password
+export const resetPassword = ({ email, newPassword }) =>
+    request(`${API_BASE_URL}/user/reset-password/${email}`, {
+        method: "POST",
+        data: { newPassword },
+    });
+
+// purchase
+
+export const getAllPurchases = (page = 1, limit = 10) =>
+    request(`${API_BASE_URL}/purchase/details?page=${page}&limit=${limit}`, {
+        method: "GET",
+    });
+
+export const updatePurchaseById = (id, data) =>
+    request(`${API_BASE_URL}/purchase/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+    });
+
+export const deletePurchaseById = (id) =>
+    request(`${API_BASE_URL}/purchase/${id}`, {
+        method: "DELETE",
+    });
+
+// Direct
+export const getAllDirects = (page = 1, limit = 10) =>
+    request(`${API_BASE_URL}/direct/details?page=${page}&limit=${limit}`, {
+        method: "GET",
+    });
+
+export const updateDirectById = (id, data) =>
+    request(`${API_BASE_URL}/direct/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+    });
+
+export const deleteDirectById = (id) =>
+    request(`${API_BASE_URL}/direct/${id}`, {
+        method: "DELETE",
+    });
+
+
+export const getAllIndirects = (page = 1, limit = 10) =>
+    request(`${API_BASE_URL}/indirect/details?page=${page}&limit=${limit}`, {
+        method: "GET",
+    });
+
+export const updateIndirectById = (id, data) =>
+    request(`${API_BASE_URL}/indirect/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+    });
+
+export const deleteIndirectById = (id) =>
+    request(`${API_BASE_URL}/indirect/${id}`, {
+        method: "DELETE",
+    });
+
+// expence 
+export const getAllExpenses = (page = 1, limit = 10) =>
+    request(`${API_BASE_URL}/expense/details?page=${page}&limit=${limit}`, {
+        method: "GET",
+    });
+export const updateExpenseById = (id, data) =>
+    request(`${API_BASE_URL}/expense/${id}`, {
+        method: "PATCH",
+        data,
+    });
+
+export const deleteExpenseById = (id) =>
+    request(`${API_BASE_URL}/expense/${id}`, {
+        method: "DELETE",
+    });
+
+// ledger
+export const getAllLedgers = () =>
+    request(`${API_BASE_URL}/details?page=1&limit=100`, {
+        method: "GET",
+    });
+
+//report
+
+export const getPurchaseReport = (start, end) =>
+    request(`${API_BASE_URL}/report/purchase?start_date=${start}&end_date=${end}&save=true`);
+
+export const getSalesReport = (start, end) =>
+    request(`${API_BASE_URL}/report/sales?start_date=${start}&end_date=${end}&save=true`);
+
+
+
+// liability 
+export const getAllLiabilities = (page = 1, limit = 100) =>
+    request(`${API_BASE_URL}/liability/details?page=${page}&limit=${limit}`);
+
+
+export const updateLiabilityById = (id, data) =>
+    request(`${API_BASE_URL}/liability/${id}`, {
+        method: "PATCH",
+        data,
+    });
+
+export const deleteLiabilityById = (id) =>
+    request(`${API_BASE_URL}/liability/${id}`, {
+        method: "DELETE",
+    });
+
+// asset 
+// Get all assets with pagination
+export const getAllAssets = (page = 1, limit = 100) =>
+    request(`${API_BASE_URL}/asset/details?page=${page}&limit=${limit}`);
+
+
+// Update asset by ID
+export const updateAssetById = (id, data) =>
+    request(`${API_BASE_URL}/asset/${id}`, {
+        method: "PATCH",
+        data,
+    });
+
+// Delete asset by ID
+export const deleteAssetById = (id) =>
+    request(`${API_BASE_URL}/asset/${id}`, {
+        method: "DELETE",
+    });
+
+// budget 
+export const getAllBudgets = (page = 1, limit = 100) =>
+    request(`${API_BASE_URL}/budget/details?page=${page}&limit=${limit}`);
+
+
+export const updateBudgetById = (id, data) =>
+    request(`${API_BASE_URL}/budget/${id}`, {
+        method: "PATCH",
+        data
+    });
+
+export const deleteBudgetById = (id) =>
+    request(`${API_BASE_URL}/budget/${id}`, {
+        method: "DELETE"
+    });
+
+
+
+// GET all products
+export const getProducts = async () => {
+    const res = await request(`${API_BASE_URL}/product/details`);
+    return res?.data;
+};
+
+// CREATE product
+export const createProduct = async (data) => {
+    return await request(`${API_BASE_URL}/product/`, {
+        method: "POST",
+        data,
+    });
+};
+
+// UPDATE product
+export const updateProduct = async (id, data) => {
+    return await request(`${API_BASE_URL}/product/${id}`, {
+        method: "PUT",
+        data,
+    });
+};
+
+// DELETE product
+export const deleteProduct = async (id) => {
+    return await request(`${API_BASE_URL}/product/${id}`, {
+        method: "DELETE",
+    });
+};

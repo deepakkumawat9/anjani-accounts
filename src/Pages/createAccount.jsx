@@ -145,7 +145,7 @@ const CreateAccount = ({ onUserCreated }) => {
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <label>User ID</label>
                 <input
                   type="number"
@@ -155,7 +155,7 @@ const CreateAccount = ({ onUserCreated }) => {
                   placeholder="Enter user ID"
                   required
                 />
-              </div>
+              </div> */}
             </div>
 
             <button

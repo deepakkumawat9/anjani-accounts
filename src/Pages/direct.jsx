@@ -1,22 +1,24 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import "../App.css";
+import "./style.css";
 import Sidebar from "../Component/sidebar";
-import "bootstrap/dist/css/bootstrap.min.css";
-import { Container, Row, Col, Card } from "react-bootstrap";
-import { FaCalendarWeek, FaPlusCircle, FaSearch } from "react-icons/fa";
-import CreateSale from "./createSales";
-import { IoCellularSharp } from "react-icons/io5";
-import { FaUserGroup } from "react-icons/fa6";
-import { CiCircleRemove } from "react-icons/ci";
-import { Link } from "react-router-dom";
+import Navbar from "../Component/navbar";
 import CreateDirect from "./createDirect";
-import { FaRegCheckCircle } from "react-icons/fa";
+import {
+  FaSearch, FaPlus, FaEdit, FaTrash, FaEye, FaMoneyBill, FaCheckCircle, FaRegCheckCircle,
+} from "react-icons/fa";
+import { CiCircleRemove } from "react-icons/ci";
+import { getAllDirects, updateDirectById, deleteDirectById } from "../Api/userApi";
+
+const LIMIT_OPTIONS = [10, 25, 50];
 
 const DirectPage = () => {
-  const [alldata, setAlldata] = useState([]);
-  const [findData, setFindData] = useState([]);
-  const [searchData, setSearchData] = useState("");
+  const [directs, setDirects] = useState([]);
+  const [filteredDirects, setFilteredDirects] = useState([]);
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(LIMIT_OPTIONS[0]);
+
   const [showPopup, setShowPopup] = useState(false);
   const [viewDirect, setViewDirect] = useState(null);
   const [editDirect, setEditDirect] = useState(null);
@@ -24,294 +26,327 @@ const DirectPage = () => {
     amount: "",
     transaction_date: "",
     description: "",
-    category: ""
+    category: "",
   });
   const [deleteDirect, setDeleteDirect] = useState(null);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
 
-  const services = [
-    {
-      title: "Net Revenue",
-      icon: <IoCellularSharp className="text-success" size={30} />,
-    },
-    {
-      title: "Weekly sales",
-      icon: <FaCalendarWeek className="text-success" size={30} />,
-    },
-    {
-      title: "Total Visitors",
-      icon: <FaUserGroup className="text-success" size={30} />,
-    },
-  ];
-
-  const getAlluser = async () => {
+  const fetchDirects = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3008/account/API/V1/common/details?table=Direct"
-      );
-      if (response.status === 200) {
-        setAlldata(response?.data?.data);
-        setFindData(response.data.data);
-      }
+      const res = await getAllDirects(currentPage, limit);
+      setDirects(res?.data || []);
+      setFilteredDirects(res?.data || []);
     } catch (error) {
-      console.log(error.message);
+      console.error("API Error:", error.response?.data || error.message);
+      setDirects([]);
+      setFilteredDirects([]);
     }
   };
 
+  useEffect(() => { fetchDirects(); }, [currentPage, limit]);
+
   useEffect(() => {
-    getAlluser();
-  }, []);
+    if (search.trim() === "") setFilteredDirects(directs);
+    else setFilteredDirects(
+      directs.filter(d =>
+        d.amount?.toString().includes(search) ||
+        d.transaction_date?.toLowerCase().includes(search.toLowerCase()) ||
+        d.description?.toLowerCase().includes(search.toLowerCase()) ||
+        d.category?.toLowerCase().includes(search.toLowerCase())
+      )
+    );
+    setCurrentPage(1);
+  }, [search, directs]);
 
-  const handleSearch = () => {
-    const filtered = alldata.filter((user) => {
-      const amount = user.amount.toString();
-      const transactionDate = user.transaction_date.toLowerCase();
-      const description = user.description.toLowerCase();
-      const category = user.category.toLowerCase();
-      const searchLower = searchData.toLowerCase();
-
-      return (
-        amount.includes(searchLower) ||
-        transactionDate.includes(searchLower) ||
-        description.includes(searchLower) ||
-        category.includes(searchLower)
-      );
-    });
-    setFindData(filtered);
-  };
+  const total = filteredDirects.length;
+  const totalPages = Math.ceil(total / limit) || 1;
+  const paginatedDirects = filteredDirects.slice((currentPage - 1) * limit, currentPage * limit);
 
   return (
     <>
-      <div className="sales-create">
-        <FaPlusCircle className="icon-sales" />
-        <button className="create-user-btn" onClick={() => setShowPopup(true)}>
-          Add New Direct
-        </button>
-      </div>
+      <Navbar />
       <Sidebar />
-      <div className="sales-card-cont">
-        <Container>
-          <Row className="mt-4">
-            {services.map((service, index) => (
-              <Col md={4} className="mb-4" key={index}>
-                <Card className="p-3 shadow-sm">
-                  <Card.Body>
-                    <h1>{service.icon}</h1>
-                    <Card.Title
-                      style={{ marginLeft: "29%", marginTop: "-24%" }}
-                    >
-                      {service.title}
-                    </Card.Title>
-                    <h2 className="card-h2">$ 30400</h2>
-                    <p style={{ textDecoration: "lighter", marginLeft: "6%" }}>
-                      Increase 12% vs last mounth
-                    </p>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </div>
-      <div
-        style={{ marginLeft: "0.5%", marginTop: "6%" }}
-        className="dashboard-table-container"
-      >
-        {/* Search Bar Section */}
-        <div className="search-container">
-          <div className="search-div">
-            <FaSearch className="search-icon" />
-            <input
-              className="search-input"
-              type="text"
-              placeholder="Search..."
-              value={searchData}
-              onChange={(e) => setSearchData(e.target.value)}
-            />
-          </div>
-          <button onClick={handleSearch} className="search-btn">
-            Search
-          </button>
+      <div className="user-management-container">
+        <div className="header-section">
+          <h2>Direct Expense Management</h2>
         </div>
 
-        <div className="user-table-container">
-          <h1 className="header"></h1>
-          <div className="table-wrapper">
-            <table className="user-table">
-              <thead>
-                <tr>
-                  <th>S.No</th>
-                  <th>Amount</th>
-                  <th>Transaction_Date</th>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {findData?.map((value, i) => (
-                  <tr key={i}>
-                    <td>{i + 1}</td>
-                    <td>{value.amount}</td>
-                    <td>{value.transaction_date}</td>
-                    <td>{value.description}</td>
-                    <td>{value.category}</td>
-                    <td className="icon-buttons">
-                      <button className="edit-icon" onClick={() => {
-                        setEditDirect(value);
-                        setEditFormData({ ...value });
-                      }}>
-                        <i className="fa-solid fa-edit"></i>
-                      </button>
-                      <button className="view-icon" onClick={() => setViewDirect(value)}>
-                        <i className="fa-solid fa-eye"></i>
-                      </button>
-                      <button className="delete-icon" onClick={() => setDeleteDirect(value)}>
-                        <i className="fa-solid fa-trash"></i>
-                      </button>
+        <div className="summary-cards">
+          <div className="card total"><FaMoneyBill className="icon" />
+            <div><div>Total</div><strong>{directs.length}</strong></div>
+          </div>
+          <div className="card active"><FaCheckCircle className="icon" />
+            <div><div>Recent</div><strong>{directs.slice(-10).length}</strong></div>
+          </div>
+          <div className="card inactive"><FaMoneyBill className="icon" />
+            <div><div>Archived</div><strong>0</strong></div>
+          </div>
+        </div>
 
+        <div className="user-topbar-row">
+          <button className="add-user-btn" onClick={() => setShowPopup(true)}>
+            <FaPlus /> Add Direct Expense
+          </button>
+          <div className="user-search-box">
+            <FaSearch />
+            <input
+              type="text"
+              placeholder="Search amount, date, description, category"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="user-limit-select"
+            value={limit}
+            onChange={e => { setLimit(Number(e.target.value)); setCurrentPage(1); }}>
+            {LIMIT_OPTIONS.map(l => (
+              <option value={l} key={l}>Show {l}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="table-wrapper" style={{ background: "#f9fbfd", borderRadius: 12, boxShadow: "0 1px 10px #e9eefa" }}>
+          <table className="user-table">
+            <thead>
+              <tr style={{ background: "#fff" }}>
+                <th>S.No</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th style={{ textAlign: "center" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginatedDirects.length > 0 ? (
+                paginatedDirects.map((direct, idx) => (
+                  <tr key={direct.id}>
+                    <td>{(currentPage - 1) * limit + idx + 1}</td>
+                    <td>{direct.amount}</td>
+                    <td>{direct.transaction_date}</td>
+                    <td>{direct.description}</td>
+                    <td>{direct.category}</td>
+                    <td className="actions" style={{ textAlign: "center" }}>
+                      <FaEye onClick={() => setViewDirect(direct)} className="icon" />
+                      <FaEdit onClick={() => {
+                        setEditDirect(direct);
+                        setEditFormData({
+                          amount: direct.amount,
+                          transaction_date: direct.transaction_date,
+                          description: direct.description,
+                          category: direct.category,
+                        });
+                      }} className="icon" />
+                      <FaTrash onClick={() => setDeleteDirect(direct)} className="icon" />
                     </td>
                   </tr>
-                ))}
-                {findData.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan="4"
-                      style={{ textAlign: "center", color: "red" }}
-                    >
-                      No results found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            {editDirect && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setEditDirect(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Edit Direct Entry</h3>
-                  <form onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      await axios.put(`http://localhost:3008/account/API/V1/common?table=Direct&id=${editDirect.id}`, editFormData);
-                      await getAlluser();
-                      setEditDirect(null);
-                    } catch {
-                      alert("Update failed");
-                    }
-                  }}>
-                    {["amount", "transaction_date", "description", "category"].map((field) => (
-                      <div key={field}>
-                        <label>{field.replace("_", " ").toUpperCase()}</label>
-                        <input
-                          type={field === "transaction_date" ? "date" : "text"}
-                          value={editFormData[field]}
-                          onChange={(e) => setEditFormData({ ...editFormData, [field]: e.target.value })}
-                          required
-                        />
-                      </div>
-                    ))}
-                    <button type="submit">Save Changes</button>
-                  </form>
-                </div>
-              </div>
-            )}
-            {viewDirect && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setViewDirect(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3 style={{ textAlign: "center" }}>Direct Entry Details</h3>
-                  <p><strong>Amount:</strong> {viewDirect.amount}</p>
-                  <p><strong>Date:</strong> {viewDirect.transaction_date}</p>
-                  <p><strong>Description:</strong> {viewDirect.description}</p>
-                  <p><strong>Category:</strong> {viewDirect.category}</p>
-                </div>
-              </div>
-            )}
-            {deleteDirect && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create">
-                  <button className="popup-close-create" onClick={() => setDeleteDirect(null)}>
-                    <CiCircleRemove />
-                  </button>
-                  <h3>Confirm Delete</h3>
-                  <p>Are you sure you want to delete this entry?</p>
-                  <button onClick={() => setDeleteDirect(null)}>Cancel</button>
-                  <button onClick={async () => {
-                    try {
-                      await axios.delete(`http://localhost:3008/account/API/V1/common?table=Direct&id=${deleteDirect.id}`);
-                      await getAlluser();
-                      setDeleteDirect(null);
-                      setShowDeletePopup(true);
-                    } catch {
-                      alert("Failed to delete");
-                    }
-                  }}>Yes, Delete</button>
-                </div>
-              </div>
-            )}
-            {showDeletePopup && (
-              <div className="popup-overlay-create">
-                <div className="popup-content-create" style={{ textAlign: "center" }}>
-                  <FaRegCheckCircle style={{ fontSize: "40px", color: "green" }} />
-                  <h3>Successfully Deleted</h3>
-                  <p>Direct entry has been deleted.</p>
-                  <button onClick={() => setShowDeletePopup(false)}>Close</button>
-                </div>
-              </div>
-            )}
-            {showPopup && (
-              <div
-                className="popup-overlay-create"
-                onClick={() => setShowPopup(false)}
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: "center", color: "red" }}>No results found</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 20, gap: 10 }}>
+          <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}
+            style={{ padding: "7px 18px", borderRadius: 8, background: "#eaf2fe", fontWeight: 600, color: "#3b82f6" }}>
+            Prev
+          </button>
+          <span style={{ fontWeight: 500 }}>Page {currentPage} of {totalPages}</span>
+          <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages || totalPages === 0}
+            style={{ padding: "7px 18px", borderRadius: 8, background: "#eaf2fe", fontWeight: 600, color: "#3b82f6" }}>
+            Next
+          </button>
+        </div>
+      </div>
+
+      {/* View Modal */}
+      {viewDirect && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setViewDirect(null)} className="popup-close-icon"><CiCircleRemove /></button>
+            <h3><FaEye /> Direct Expense Details</h3>
+            <p><strong>Amount:</strong> {viewDirect.amount}</p>
+            <p><strong>Date:</strong> {viewDirect.transaction_date}</p>
+            <p><strong>Description:</strong> {viewDirect.description}</p>
+            <p><strong>Category:</strong> {viewDirect.category}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editDirect && (
+        <div className="popup-overlay-create">
+          <div
+            className="popup-content-box"
+            style={{
+              backgroundColor: "#f3f3f3",
+              padding: 0,
+              maxWidth: "900px",
+              width: "100%",
+              borderRadius: "10px",
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                background: "#fff",
+                padding: "15px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <h3 style={{ margin: 0 }}>
+                <FaEdit style={{ marginRight: "8px" }} />
+                Edit Direct Expense
+              </h3>
+              <button
+                onClick={() => setEditDirect(null)}
+                className="popup-close-icon"
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  fontSize: "20px",
+                  color: "red",
+                  cursor: "pointer",
+                }}
               >
-                <div
-                  className="popup-content-create"
-                  onClick={(e) => e.stopPropagation()} // Prevents closing when clicking inside
-                  style={{
-                    background: "#fff",
-                    padding: "30px",
-                    borderRadius: "10px",
-                    width: "600px",
-                    position: "relative",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-                    margin: "auto",
-                    zIndex: 10000
-                  }}
-                >
-                  <button
-                    className="popup-close-create"
-                    onClick={() => setShowPopup(false)}
-                    style={{
-                      position: "absolute",
-                      top: "10px",
-                      right: "10px",
-                      fontSize: "24px",
-                      background: "transparent",
-                      border: "none",
-                      color: "red",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <CiCircleRemove />
-                  </button>
-                  <CreateDirect
-                    onUserCreated={() => {
-                      setShowPopup(false);
-                      getAlluser(); // refresh the direct list
-                    }}
+                <CiCircleRemove />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form
+              className="popup-form"
+              onSubmit={async e => {
+                e.preventDefault();
+                try {
+                  await updateDirectById(editDirect.id, editFormData);
+                  setEditDirect(null);
+                  fetchDirects();
+                } catch {
+                  alert("Failed to update.");
+                }
+              }}
+              style={{
+                padding: "30px",
+                backgroundColor: "#f3f3f3",
+              }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr 1fr",
+                  gap: "20px",
+                }}
+              >
+                <div>
+                  <label>Amount</label>
+                  <input
+                    type="number"
+                    value={editFormData.amount}
+                    onChange={e => setEditFormData({ ...editFormData, amount: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Date</label>
+                  <input
+                    type="date"
+                    value={editFormData.transaction_date}
+                    onChange={e => setEditFormData({ ...editFormData, transaction_date: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Description</label>
+                  <input
+                    type="text"
+                    value={editFormData.description}
+                    onChange={e => setEditFormData({ ...editFormData, description: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Category</label>
+                  <input
+                    type="text"
+                    value={editFormData.category}
+                    onChange={e => setEditFormData({ ...editFormData, category: e.target.value })}
+                    required
                   />
                 </div>
               </div>
-            )}
 
+              <button
+                type="submit"
+                className="popup-submit-btn"
+                style={{ marginTop: "30px" }}
+              >
+                Save Changes
+              </button>
+            </form>
           </div>
         </div>
-      </div>
+      )}
+
+
+      {/* Delete Modal */}
+      {deleteDirect && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box">
+            <button onClick={() => setDeleteDirect(null)} className="popup-close-icon"><CiCircleRemove /></button>
+            <h3><FaTrash /> Confirm Delete</h3>
+            <p>Are you sure you want to delete this entry?</p>
+            <div className="modal-btn-row">
+              <button onClick={() => setDeleteDirect(null)} className="cancel-btn">Cancel</button>
+              <button onClick={async () => {
+                try {
+                  await deleteDirectById(deleteDirect.id);
+                  setShowDeletePopup(true);
+                  setDeleteDirect(null);
+                  fetchDirects();
+                } catch {
+                  alert("Failed to delete.");
+                }
+              }} className="delete-confirm">Yes, Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Success Popup */}
+      {showDeletePopup && (
+        <div className="popup-overlay-create">
+          <div className="popup-content-box" style={{ textAlign: "center" }}>
+            <FaRegCheckCircle style={{ color: "green", fontSize: "40px" }} />
+            <h3>Successfully Deleted</h3>
+            <button className="popup-submit-btn" onClick={() => setShowDeletePopup(false)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {/* Add Modal */}
+      {showPopup && (
+        <div className="popup-overlay-create" onClick={() => setShowPopup(false)}>
+          <div className="popup-content-box" onClick={e => e.stopPropagation()}>
+            <button className="popup-close-icon" onClick={() => setShowPopup(false)}><CiCircleRemove /></button>
+            <CreateDirect onUserCreated={() => {
+              setShowPopup(false);
+              fetchDirects();
+            }} />
+          </div>
+        </div>
+      )}
     </>
   );
 };

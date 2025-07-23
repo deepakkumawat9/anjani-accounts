@@ -1,34 +1,3 @@
-// import "bootstrap/dist/css/bootstrap.min.css";
-// import Sidebar from "../Component/sidebar";
-// import SummaryCard from "./summary.card";
-// import Charts from "./charts";
-// import Transactions from "./transactions";
-// import Navbar from "../Component/navbar";
-
-// const Dashboard = () => {
-
-//   return (
-//     <>
-//       <Navbar />
-//       <Sidebar />
-//       <div className="dashboard-container">
-//         <div className="dashboard-content">
-//           <h2 className="dashboard-title">Hello, Users! Welcome Back</h2>
-
-//           <div className="summary-grid">
-//             <SummaryCard title="Revenue" amount="$30.4K" />
-//             <SummaryCard title="Orders" amount="3.6K" />
-//             <SummaryCard title="Avg. Order Value" amount="$423K" />
-//             <Transactions />
-//           </div>
-//           <Charts />
-//         </div>
-//       </div>
-//     </>
-//   );
-// };
-
-// export default Dashboard;
 import React from "react";
 import "../App.css";
 import "./style.css";
@@ -39,6 +8,8 @@ import Charts from "../Component/Charts";
 import DoughnutChart from "../Component/DoughnutChart";
 
 const Dashboard = () => {
+  const user = JSON.parse(sessionStorage.getItem("loggedInUser"));
+
   return (
     <>
       <Navbar />
@@ -48,7 +19,7 @@ const Dashboard = () => {
         {/* Greeting Card */}
         <div className="greeting-card">
           <div className="greeting-text">
-            <h2>Hello, Atishay! 👋</h2>
+            <h2>Hello, {user?.first_name || user?.username || "User"}! 👋</h2>
             <p>We're glad to see you again. Here's your latest business snapshot.</p>
           </div>
           <div className="greeting-image">

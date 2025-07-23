@@ -1,125 +1,96 @@
-import axios from "axios";
-import React, { useState } from "react";
-import { FaRegCheckCircle } from "react-icons/fa";
-import {
-  MdDriveFileRenameOutline,
-  MdEmail,
-  MdOutlineAppRegistration,
-} from "react-icons/md";
-import { TbPasswordUser } from "react-icons/tb";
-import { useNavigate } from "react-router-dom";
-import Header from "../Component/header";
+import React, { useState } from 'react';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { MdEmail } from 'react-icons/md';
+import { TbPasswordUser } from 'react-icons/tb';
+import { useNavigate } from 'react-router-dom';
+import './login.css';
+import { loginUser } from '../Api/userApi';
 
 const LoginPage = () => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const InisitalState = {
-    email: "",
-    password: "",
-  };
-  const [data, setData] = useState(InisitalState);
-  console.log(data, "data");
-  const [showPopup, setShowPopup] = useState(false);
-
-  const handelChange = (event) => {
-    const { name, value } = event.target;
-    setData({
-      ...data,
-      [name]: value,
-    });
-  };
-  const handelSubmit = async (event) => {
-    event.preventDefault();
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:3008/account/API/V1/user/login",
-        data
-      );
-      console.log(response, "response");
-      if (response.status === 201) {
-        setShowPopup({ type: "success", message: "User login is successful." });
+      const response = await loginUser({ username, password });
+      if (response.status === true) {
+        sessionStorage.setItem('loggedInUser', JSON.stringify(response.data));
+        sessionStorage.setItem('authToken', response.token);
+
+        setTimeout(() => navigate('/dashboard'), 100);
+      } else {
+        alert('Login failed: ' + (response.message || 'Unknown error'));
       }
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 2000);
     } catch (error) {
-      setShowPopup({
-        type: "error",
-        message: "Your Field is incorrect.",
-      });
+      alert('Login failed. ' + (error.message || 'Please try again.'));
     }
+    setLoading(false);
   };
 
   return (
-    <>
-      <div className="first-cont">
-        <h1 className="first-h1">Welcome to Accounting Software</h1>
-        <div>
-          <img
-            className="img-first"
-            src="/man-touching-online-accounting-concept-touch-screen-his-finger-90038725.webp"
-            alt="Registration"
-          />
+    <div className="login-bg">
+      <div className="login-container">
+        {/* Left Card */}
+        <div className="login-card left">
+          <img src="/loginimage.png" alt="Logo" className="login-logo" />
+          <h2>Welcome Back!</h2>
         </div>
-        <p className="first-p">
-          Our platform offers a seamless accounting experience, making financial
-          management easier for businesses of all sizes.
-        </p>
-      </div>
-      <div className="Register-Main-container-create">
-        <div>
-          <img
-            style={{ width: "40%" }}
-            src="/download.png"
-            alt="Registration"
-          />
-        </div>
-        <h2 className="Main-title">
-          Login Page <MdOutlineAppRegistration className="input-icon" />
-        </h2>
-        <form className="Main-form" onSubmit={handelSubmit}>
-          <label className="Register-input-lable">Email</label>
-          <div className="Register-input-groups">
-            <MdEmail className="input-icon" />
-            <input
-              type="email"
-              name="email"
-              value={data.email}
-              placeholder="Enter your email ..."
-              onChange={handelChange}
-              required
-            />
-          </div>
-          <label className="Register-input-lable">Password</label>
-          <div className="Register-input-groups">
-            <TbPasswordUser className="input-icon" />
-            <input
-              type="password"
-              name="password"
-              value={data.password}
-              placeholder="Enter your password ..."
-              onChange={handelChange}
-              required
-            />
-          </div>
-          <div>
-            <button className="submit-btn" type="submit">
-              Submit
-            </button>
-          </div>
-        </form>
-        {showPopup && (
-          <div className="popup-overlay">
-            <div className="popup-content">
-              <FaRegCheckCircle className="popup-icon" />
-              <h3>{showPopup.type === "success" ? "Success" : "Error"}</h3>
-              <p>{showPopup.message}</p>
-              <button onClick={() => setShowPopup(false)}>Close</button>
+
+        {/* Right Card */}
+        <div className="login-card right">
+          <h1 className="login-title">Login to Account</h1>
+          <form className="login-form" onSubmit={handleLogin}>
+            <label className="login-label">Username</label>
+            <div className="input-group">
+              <MdEmail className="input-icon" />
+              <input
+                type="text"
+                placeholder="Username"
+                value={username}
+                autoComplete="username"
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
             </div>
-          </div>
-        )}
+            <label className="login-label">Password</label>
+            <div className="input-group">
+              <TbPasswordUser className="input-icon" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={password}
+                autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <span className="password-toggle" onClick={() => setShowPassword(v => !v)}>
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </span>
+            </div>
+            <button
+              type="submit"
+              className="login-btn"
+              disabled={!username || !password || loading}
+            >
+              {loading ? 'Logging in...' : 'Login'}
+            </button>
+          </form>
+
+          <span className="forgot-password" onClick={() => navigate('/forgot-password')}>
+            Forgot Password?
+          </span>
+
+          <span className="create-account" onClick={() => navigate('/registrationPage')}>
+            New to platform? <b>Create an account</b>
+          </span>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

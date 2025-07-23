@@ -218,61 +218,128 @@ const JournalEntryPage = () => {
       {/* Edit Modal */}
       {editEntry && (
         <div className="popup-overlay-create">
-          <div className="popup-content-box">
-            <button onClick={() => setEditEntry(null)} className="popup-close-icon">
-              <CiCircleRemove />
-            </button>
-            <h3><FaEdit /> Edit Journal Entry</h3>
-            <form className="popup-form" onSubmit={async e => {
-              e.preventDefault();
-              try {
-                await updateJournalEntryById(editEntry.id, editFormData);
-                setEditEntry(null);
-                fetchJournalEntries();
-              } catch {
-                alert("Failed to update.");
-              }
-            }}>
-              <label>Entry Date</label>
-              <input
-                type="date"
-                value={editFormData.entry_date}
-                onChange={e => setEditFormData({ ...editFormData, entry_date: e.target.value })}
-                required
-              />
-              <label>Description</label>
-              <input
-                type="text"
-                value={editFormData.description}
-                onChange={e => setEditFormData({ ...editFormData, description: e.target.value })}
-                required
-              />
-              <label>Debit Account ID</label>
-              <input
-                type="text"
-                value={editFormData.debit_account_id}
-                onChange={e => setEditFormData({ ...editFormData, debit_account_id: e.target.value })}
-                required
-              />
-              <label>Credit Account ID</label>
-              <input
-                type="text"
-                value={editFormData.credit_account_id}
-                onChange={e => setEditFormData({ ...editFormData, credit_account_id: e.target.value })}
-                required
-              />
-              <label>Amount</label>
-              <input
-                type="number"
-                value={editFormData.amount}
-                onChange={e => setEditFormData({ ...editFormData, amount: e.target.value })}
-                required
-              />
-              <button type="submit" className="popup-submit-btn">Save Changes</button>
+          <div
+            className="popup-content-box"
+            style={{
+              backgroundColor: "#f3f3f3",
+              padding: 0,
+              maxWidth: "900px",
+              width: "100%",
+              borderRadius: "10px",
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                background: "#fff",
+                padding: "15px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <h3 style={{ margin: 0 }}>
+                <FaEdit style={{ marginRight: "8px" }} />
+                Edit Journal Entry
+              </h3>
+              <button
+                onClick={() => setEditEntry(null)}
+                className="popup-close-icon"
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  fontSize: "20px",
+                  color: "red",
+                  cursor: "pointer",
+                }}
+              >
+                <CiCircleRemove />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form
+              className="popup-form"
+              onSubmit={async e => {
+                e.preventDefault();
+                try {
+                  await updateJournalEntryById(editEntry.id, editFormData);
+                  setEditEntry(null);
+                  fetchJournalEntries();
+                } catch {
+                  alert("Failed to update.");
+                }
+              }}
+              style={{ padding: "30px", backgroundColor: "#f3f3f3" }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr 1fr",
+                  gap: "20px",
+                }}
+              >
+                <div>
+                  <label>Entry Date</label>
+                  <input
+                    type="date"
+                    value={editFormData.entry_date}
+                    onChange={e => setEditFormData({ ...editFormData, entry_date: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Description</label>
+                  <input
+                    type="text"
+                    value={editFormData.description}
+                    onChange={e => setEditFormData({ ...editFormData, description: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Debit Account ID</label>
+                  <input
+                    type="text"
+                    value={editFormData.debit_account_id}
+                    onChange={e => setEditFormData({ ...editFormData, debit_account_id: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Credit Account ID</label>
+                  <input
+                    type="text"
+                    value={editFormData.credit_account_id}
+                    onChange={e => setEditFormData({ ...editFormData, credit_account_id: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label>Amount</label>
+                  <input
+                    type="number"
+                    value={editFormData.amount}
+                    onChange={e => setEditFormData({ ...editFormData, amount: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="popup-submit-btn"
+                style={{ marginTop: "30px" }}
+              >
+                Save Changes
+              </button>
             </form>
           </div>
         </div>
       )}
+
 
       {/* Delete Modal */}
       {deleteEntry && (

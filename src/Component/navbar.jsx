@@ -6,40 +6,38 @@ const Navbar = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Toggle dropdown
   const handleToggle = (e) => {
-    e.stopPropagation(); // Prevents event bubbling
-    setDropdownOpen((prev) => !prev);
+    e.stopPropagation();
+    setDropdownOpen(prev => !prev);
   };
 
-  // Close dropdown when clicking outside
+  const handleLogout = () => {
+    sessionStorage.clear();
+    window.location.href = "/login";
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   return (
     <div className="top-navbar">
       <div className="navbar-content">
         <div className="profile-menu" ref={dropdownRef}>
-          {/* Profile Icon */}
           <button className="profile-icon" onClick={handleToggle}>
-            <FaUserCircle size={30} />
+            <FaUserCircle size={28} />
           </button>
-
-          {/* Dropdown Menu */}
           {dropdownOpen && (
-            <div className="dropdown-menu">
+            <div className="dropdown-menu show">
               <ul>
-                <li>Log Out</li>
+                <li onClick={() => window.location.href = "/profile"}>Profile</li>
+                <li onClick={handleLogout}>Log Out</li>
               </ul>
             </div>
           )}
