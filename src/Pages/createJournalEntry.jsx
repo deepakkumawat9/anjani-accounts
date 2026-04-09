@@ -115,6 +115,21 @@ const CreateJournalEntry = ({ onUserCreated }) => {
               </div>
 
               <div>
+                <label>Account Name</label>
+                <div style={{ position: "relative" }}>
+                  <MdDescription style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="account_name"
+                    value={data.account_name}
+                    onChange={handleChange}
+                    placeholder="Enter account name"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+              <div>
                 <label>Description</label>
                 <div style={{ position: "relative" }}>
                   <MdDescription style={{ position: "absolute", top: "10px", left: "10px" }} />
@@ -177,6 +192,22 @@ const CreateJournalEntry = ({ onUserCreated }) => {
                   />
                 </div>
               </div>
+              <div>
+                <label>Reference</label>
+                <div style={{ position: "relative" }}>
+                  <FaSortAmountDown style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="reference"
+                    value={data.reference}
+                    onChange={handleChange}
+                    placeholder="Enter reference"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+              
             </div>
 
             <button

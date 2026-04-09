@@ -13,6 +13,7 @@ import {
   updateJournalEntryById,
   deleteJournalEntryById,
 } from "../Api/userApi";
+import CommonTable from "../Component/commonTable";
 
 const LIMIT_OPTIONS = [10, 25, 50];
 
@@ -74,6 +75,16 @@ const JournalEntryPage = () => {
   const recent = journalEntries.slice(-12).length;
   const archived = 0;
 
+  const columns = [
+    { header: "Entry Date", accessor: "entry_date" },
+    { header: "Description", accessor: "description" },
+    { header: "Debit Account", accessor: "debit_account_id" },
+    { header: "Credit Account", accessor: "credit_account_id" },
+    { header: "Amount", accessor: "amount" },
+    { header: "Created At", accessor: "createdAt" },
+    { header: "Updated At", accessor: "updatedAt" },
+  ];
+
   return (
     <>
       <Navbar />
@@ -123,77 +134,32 @@ const JournalEntryPage = () => {
           </select>
         </div>
 
-        {/* Table */}
-        <div className="table-wrapper" style={{ background: "#f9fbfd", borderRadius: 12, boxShadow: "0 1px 10px #e9eefa" }}>
-          <table className="user-table">
-            <thead>
-              <tr style={{ background: "#fff" }}>
-                <th>S.No</th>
-                <th>Entry Date</th>
-                <th>Description</th>
-                <th>Debit Account</th>
-                <th>Credit Account</th>
-                <th>Amount</th>
-                <th>Created At</th>
-                <th>Updated At</th>
-                <th style={{ textAlign: "center" }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedEntries && paginatedEntries.length > 0 ? (
-                paginatedEntries.map((entry, idx) => (
-                  <tr key={entry.id}>
-                    <td>{(currentPage - 1) * limit + idx + 1}</td>
-                    <td>{entry.entry_date}</td>
-                    <td>{entry.description}</td>
-                    <td>{entry.debit_account_id}</td>
-                    <td>{entry.credit_account_id}</td>
-                    <td>{entry.amount}</td>
-                    <td>{entry.createdAt}</td>
-                    <td>{entry.updatedAt}</td>
-                    <td className="actions" style={{ textAlign: "center" }}>
-                      <FaEye onClick={() => setViewEntry(entry)} className="icon" />
-                      <FaEdit onClick={() => {
-                        setEditEntry(entry);
-                        setEditFormData({
-                          entry_date: entry.entry_date,
-                          description: entry.description,
-                          debit_account_id: entry.debit_account_id,
-                          credit_account_id: entry.credit_account_id,
-                          amount: entry.amount,
-                        });
-                      }} className="icon" />
-                      <FaTrash onClick={() => setDeleteEntry(entry)} className="icon" />
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="9" style={{ textAlign: "center", color: "red" }}>
-                    No journal entries found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <CommonTable
+          data={paginatedEntries}
+          columns={columns}
+          currentPage={currentPage}
+          limit={limit}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          renderActions={(entry) => (
+            <>
+              <FaEye onClick={() => setViewEntry(entry)} className="icon" />
+              <FaEdit onClick={() => {
+                setEditEntry(entry);
+                setEditFormData({
+                  entry_date: entry.entry_date,
+                  description: entry.description,
+                  debit_account_id: entry.debit_account_id,
+                  credit_account_id: entry.credit_account_id,
+                  amount: entry.amount,
+                });
+              }} className="icon" />
+              <FaTrash onClick={() => setDeleteEntry(entry)} className="icon" />
+            </>
+          )}
+          emptyMessage="No journal entries found"
+        />
 
-        {/* Pagination Controls */}
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 20, alignItems: "center", gap: 10 }}>
-          <button
-            onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
-            disabled={currentPage === 1}
-            style={{ padding: "7px 18px", borderRadius: 8, border: "none", background: "#eaf2fe", fontWeight: 600, color: "#3b82f6", cursor: currentPage === 1 ? "not-allowed" : "pointer" }}
-          >Prev</button>
-          <span style={{ fontWeight: 500, fontSize: 15 }}>
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
-            disabled={currentPage === totalPages || totalPages === 0}
-            style={{ padding: "7px 18px", borderRadius: 8, border: "none", background: "#eaf2fe", fontWeight: 600, color: "#3b82f6", cursor: (currentPage === totalPages || totalPages === 0) ? "not-allowed" : "pointer" }}
-          >Next</button>
-        </div>
       </div>
 
       {/* View Modal */}

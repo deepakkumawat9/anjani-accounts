@@ -100,7 +100,10 @@ const CreatePurchase = ({ onUserCreated }) => {
                 { label: "Product ID", name: "productId", type: "number" },
                 { label: "Quantity", name: "quantity", type: "number" },
                 { label: "Price", name: "price", type: "number" },
+                { label: "Discount", name: "discount", type: "number" },
                 { label: "Created By (User ID)", name: "createdBy", type: "number" },
+                { label: "Address", name: "address", type: "text" },
+                { label: "Description", name: "description", type: "text" },
               ].map(({ label, name, type }) => (
                 <div key={name}>
                   <label>{label}</label>

@@ -141,6 +141,13 @@ const CreatePayment = ({ onUserCreated }) => {
                   icon: <BsFileEarmarkText />,
                   required: false,
                 },
+                {
+                  label: "Status",
+                  name: "status",
+                  type: "text",
+                  icon: <BsFileEarmarkText />,
+                  required: false,
+                },
               ].map(({ label, name, type, icon, required = true }) => (
                 <div key={name}>
                   <label>{label}</label>

@@ -59,6 +59,8 @@ const UserPage = () => {
 
   const resetToFirstPage = () => setCurrentPage(1);
 
+  console.log('paginatedUsers ', paginatedUsers);
+
   return (
     <>
       <Navbar />
@@ -94,7 +96,7 @@ const UserPage = () => {
         <div className="table-wrapper">
           <table className="user-table">
             <thead>
-              <tr><th>S.No</th><th>UserName</th><th>Email</th><th>Actions</th></tr>
+              <tr><th>S.No</th><th>UserName</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {paginatedUsers.length > 0 ? (
@@ -103,6 +105,9 @@ const UserPage = () => {
                     <td>{(currentPage - 1) * limit + idx + 1}</td>
                     <td>{user.username}</td>
                     <td>{user.email}</td>
+                    <td>{user.phone}</td>
+                    <td>{user.role}</td>
+                    <td>{user.status}</td>
                     <td className="actions">
                       <FaEye onClick={() => setViewUser(user)} className="icon" />
                       <FaEdit onClick={() => { setEditUser(user); setEditFormData({ email: user.email, username: user.username }); }} className="icon" />

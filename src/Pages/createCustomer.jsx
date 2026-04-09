@@ -169,6 +169,17 @@ const CreateCustometr = ({ onUserCreated }) => {
                 required
               />
             </div>
+            <div>
+              <label>City</label>
+              <input
+                type="text"
+                name="city"
+                value={data.city}
+                placeholder="Enter City"
+                onChange={handleChange}
+                required
+              />
+            </div>
 
             {/* Billing + Shipping Grid (2 Columns) */}
             <div style={{ gridColumn: "span 3", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>

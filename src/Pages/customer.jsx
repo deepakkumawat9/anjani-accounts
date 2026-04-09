@@ -138,6 +138,9 @@ const CustomerPage = () => {
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
+                <th>GST Number</th>
+                <th>Employee ID</th>
+                <th>Billing Address</th>
                 <th style={{ textAlign: "center" }}>Actions</th>
               </tr>
             </thead>

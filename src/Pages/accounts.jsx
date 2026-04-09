@@ -121,6 +121,8 @@ const AccountPage = () => {
                 <th>S.No</th>
                 <th>Name</th>
                 <th>Type</th>
+                <th>Bank</th>
+                <th>Status</th>
                 <th>Balance</th>
                 <th>CreatedAt</th>
                 <th>UpdatedAt</th>
@@ -134,6 +136,8 @@ const AccountPage = () => {
                     <td>{(currentPage - 1) * limit + idx + 1}</td>
                     <td>{account.name}</td>
                     <td>{account.type}</td>
+                    <td>{account.bank}</td>
+                    <td>{account.status}</td>
                     <td>{account.balence}</td>
                     <td>{account.createdAt}</td>
                     <td>{account.updatedAt}</td>

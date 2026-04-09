@@ -93,11 +93,13 @@ const CreateTransaction = ({ onUserCreated }) => {
             >
               {[
                 { label: "User ID", name: "user_id", type: "number" },
-                { label: "Account ID", name: "account_id", type: "number" },
+                { label: "From Account", name: "from_account_id", type: "number" },
+                { label: "To Account", name: "to_account_id", type: "number" },
                 { label: "Date", name: "date", type: "date" },
                 { label: "Amount", name: "amount", type: "number" },
-                { label: "Type", name: "type", type: "text", placeholder: "credit / debit" },
+                { label: "Payment Mode", name: "type", type: "text", placeholder: "credit / debit / Cash / UPI" },
                 { label: "Transaction Type", name: "transaction_type", type: "text", placeholder: "e.g. Salary Payment" },
+                { label: "Status", name: "status", type: "text", placeholder: "e.g. Completed / Pending" },
               ].map(({ label, name, type, placeholder }) => (
                 <div key={name}>
                   <label>{label}</label>

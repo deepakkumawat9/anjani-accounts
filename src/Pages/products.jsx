@@ -73,6 +73,8 @@ const ProductPage = () => {
                                 <th>S.No</th>
                                 <th>Name</th>
                                 <th>Price</th>
+                                <th>Category</th>
+                                <th>Status</th>
                                 <th>Description</th>
                                 <th style={{ textAlign: "center" }}>Actions</th>
                             </tr>
@@ -83,6 +85,8 @@ const ProductPage = () => {
                                     <td>{(currentPage - 1) * limit + i + 1}</td>
                                     <td>{p.name}</td>
                                     <td>{p.price}</td>
+                                    <td>{p.category}</td>
+                                    <td>{p.status}</td>
                                     <td>{p.description}</td>
                                     <td className="actions">
                                         <FaEye onClick={() => setViewProduct(p)} className="icon" />
@@ -114,9 +118,9 @@ const ProductPage = () => {
                             await createProduct(editFormData);
                             setShowPopup(false);
                             fetchData();
-                            setEditFormData({ name: "", price: "", description: "" });
+                            setEditFormData({ name: "", price: "", category: "", status: "", description: "" });
                         }}>
-                            {["name", "price", "description"].map(field => (
+                            {["name", "price", "category", "status", "description"].map(field => (
                                 <div key={field}>
                                     <label>{field.toUpperCase()}</label>
                                     <input

@@ -3,7 +3,9 @@ import { FaPlus, FaRegCheckCircle } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
 import { MdDriveFileRenameOutline } from "react-icons/md";
 import { FiType } from "react-icons/fi";
-import { FaScaleBalanced } from "react-icons/fa6";
+import { FaScaleBalanced, FaNoteSticky  } from "react-icons/fa6";
+import { CiBank } from "react-icons/ci";
+import { GrStatusInfo } from "react-icons/gr";
 import { createAccount } from "../Api/userApi";
 const CreateAccount = ({ onUserCreated }) => {
   const initialState = {
@@ -130,6 +132,22 @@ const CreateAccount = ({ onUserCreated }) => {
               </div>
 
               <div>
+                <label>Bank</label>
+                <div style={{ position: "relative" }}>
+                  <CiBank style={{ position: "absolute", top: "13px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="bank"
+                    value={data.bank}
+                    onChange={handleChange}
+                    placeholder="Enter bank"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
                 <label>Balance</label>
                 <div style={{ position: "relative" }}>
                   <FaScaleBalanced style={{ position: "absolute", top: "13px", left: "10px" }} />
@@ -139,6 +157,36 @@ const CreateAccount = ({ onUserCreated }) => {
                     value={data.balance}
                     onChange={handleChange}
                     placeholder="Enter balance"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label>Status</label>
+                <div style={{ position: "relative" }}>
+                  <GrStatusInfo style={{ position: "absolute", top: "13px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="status"
+                    value={data.status}
+                    onChange={handleChange}
+                    placeholder="Enter status"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label>Notes</label>
+                <div style={{ position: "relative" }}>
+                  <FaNoteSticky  style={{ position: "absolute", top: "13px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="notes"
+                    value={data.notes}
+                    onChange={handleChange}
+                    placeholder="Enter notes"
                     required
                     style={{ paddingLeft: "36px" }}
                   />

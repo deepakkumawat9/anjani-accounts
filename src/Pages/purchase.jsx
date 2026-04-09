@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { CiCircleRemove } from "react-icons/ci";
 import { getAllPurchases, updatePurchaseById, deletePurchaseById } from "../Api/userApi";
+import CommonTable from "../Component/commonTable";
 
 const LIMIT_OPTIONS = [10, 25, 50];
 
@@ -56,6 +57,12 @@ const PurchasePage = () => {
   const totalPages = Math.ceil(total / limit) || 1;
   const paginatedPurchases = filteredPurchases.slice((currentPage - 1) * limit, currentPage * limit);
 
+  const columns = [
+    { header: "Product", accessor: "productName" },
+    { header: "Quantity", accessor: "quantity" },
+    { header: "Price", accessor: "price" },
+  ];
+
   return (
     <>
       <Navbar />
@@ -100,61 +107,38 @@ const PurchasePage = () => {
           </select>
         </div>
 
-        <div className="table-wrapper" style={{ background: "#f9fbfd", borderRadius: 12, boxShadow: "0 1px 10px #e9eefa" }}>
-          <table className="user-table">
-            <thead>
-              <tr style={{ background: "#fff" }}>
-                <th>S.No</th>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Price</th>
-                <th style={{ textAlign: "center" }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedPurchases.length > 0 ? (
-                paginatedPurchases.map((purchase, idx) => (
-                  <tr key={purchase.id}>
-                    <td>{(currentPage - 1) * limit + idx + 1}</td>
-                    <td>{purchase.productName}</td>
-                    <td>{purchase.quantity}</td>
-                    <td>{purchase.price}</td>
-                    <td className="actions" style={{ textAlign: "center" }}>
-                      <FaEye onClick={() => setViewPurchase(purchase)} className="icon" />
-                      <FaEdit onClick={() => {
-                        setEditPurchase(purchase);
-                        setEditFormData({
-                          productName: purchase.productName,
-                          quantity: purchase.quantity,
-                          price: purchase.price,
-                        });
-                      }} className="icon" />
-                      <FaTrash onClick={() => setDeletePurchase(purchase)} className="icon" />
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="5" style={{ textAlign: "center", color: "red" }}>No results found</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <CommonTable
+          data={paginatedPurchases}
+          columns={columns}
+          currentPage={currentPage}
+          limit={limit}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          renderActions={(purchase) => (
+            <>
+              <FaEye
+                onClick={() => setViewPurchase(purchase)}
+                className="icon"
+              />
+              <FaEdit
+                onClick={() => {
+                  setEditPurchase(purchase);
+                  setEditFormData({
+                    productName: purchase.productName,
+                    quantity: purchase.quantity,
+                    price: purchase.price,
+                  });
+                }}
+                className="icon"
+              />
+              <FaTrash
+                onClick={() => setDeletePurchase(purchase)}
+                className="icon"
+              />
+            </>
+          )}
+        />
 
-        {/* Pagination */}
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 20, gap: 10 }}>
-          <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}
-            style={{ padding: "7px 18px", borderRadius: 8, background: "#eaf2fe", fontWeight: 600, color: "#3b82f6" }}>
-            Prev
-          </button>
-          <span style={{ fontWeight: 500 }}>Page {currentPage} of {totalPages}</span>
-          <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-            disabled={currentPage === totalPages || totalPages === 0}
-            style={{ padding: "7px 18px", borderRadius: 8, background: "#eaf2fe", fontWeight: 600, color: "#3b82f6" }}>
-            Next
-          </button>
-        </div>
       </div>
 
       {/* View Modal */}

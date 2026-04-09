@@ -9,6 +9,7 @@ const CreateClient = ({ onUserCreated }) => {
     email: "",
     phone: "",
     address: "",
+    Billing_type: "",
     loan_amount: "",
     loan_status: "",
     last_payment_date: "",

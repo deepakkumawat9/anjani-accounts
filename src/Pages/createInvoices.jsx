@@ -24,6 +24,7 @@ const CreateInvoice = ({ onUserCreated }) => {
     discount: "",
     shipping_charge: "",
     currency: "INR",
+    notes: "",
     items: [
       {
         product_id: "",

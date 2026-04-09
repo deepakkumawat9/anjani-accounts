@@ -165,6 +165,21 @@ const CreateSale = ({ onUserCreated }) => {
                   />
                 </div>
               </div>
+              <div>
+                <label>Discount</label>
+                <div style={{ position: "relative" }}>
+                  <GiPriceTag style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="number"
+                    name="discount"
+                    value={data.discount}
+                    onChange={handleChange}
+                    placeholder="Enter discount"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
 
               <div>
                 <label>Created By (User ID)</label>
@@ -176,6 +191,37 @@ const CreateSale = ({ onUserCreated }) => {
                     value={data.createdBy}
                     onChange={handleChange}
                     placeholder="Enter creator user ID"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label>Address</label>
+                <div style={{ position: "relative" }}>
+                  <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="address"
+                    value={data.address}
+                    onChange={handleChange}
+                    placeholder="Enter address"
+                    required
+                    style={{ paddingLeft: "36px" }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label>Description</label>
+                <div style={{ position: "relative" }}>
+                  <MdDriveFileRenameOutline style={{ position: "absolute", top: "10px", left: "10px" }} />
+                  <input
+                    type="text"
+                    name="description"
+                    value={data.description}
+                    onChange={handleChange}
+                    placeholder="Enter description"
                     required
                     style={{ paddingLeft: "36px" }}
                   />
